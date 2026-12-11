@@ -1,0 +1,345 @@
+<?php
+
+/**
+ * @file
+ * Class installations to handle configuration forms on Admin UI.
+ */
+
+require_once('../../class2.php');
+
+if(!e107::isInstalled('cookie_consent') || !getperms("P"))
+{
+	e107::redirect(e_BASE . 'index.php');
+}
+
+// [PLUGINS]/cookie_consent/languages/[LANGUAGE]/[LANGUAGE]_admin.php
+e107::lan('cookie_consent', true, true);
+
+// Front-end strings are needed too (for seeding default pref values below).
+e107::lan('cookie_consent', false, true);
+
+// English front-end strings are needed to detect (and remove) old auto-seeded
+// English category descriptions on sites running another language.
+e107::lan('cookie_consent', 'English', true);
+
+
+/**
+ * Class cookie_consent_admin.
+ */
+class cookie_consent_admin extends e_admin_dispatcher
+{
+
+	/**
+	 * Required (set by child class).
+	 *
+	 * @var array
+	 */
+	protected $modes = array(
+		'main' => array(
+			'controller' => 'cookie_consent_admin_ui',
+			'path'       => null,
+		),
+	);
+
+	/**
+	 * Optional (set by child class).
+	 *
+	 * @var array
+	 */
+	protected $adminMenu = array(
+		'main/prefs' => array(
+			'caption' => LAN_COOKIE_CONSENT_ADMIN_01,
+			'perm'    => 'P',
+		),
+	);
+
+	/**
+	 * Optional (set by child class).
+	 *
+	 * @var string
+	 */
+	protected $menuTitle = LAN_PLUGIN_COOKIE_CONSENT_NAME;
+
+}
+
+
+/**
+ * Class cookie_consent_admin_ui.
+ */
+class cookie_consent_admin_ui extends e_admin_ui
+{
+
+	/**
+	 * Plugin name.
+	 *
+	 * @var string
+	 */
+	protected $pluginTitle = LAN_PLUGIN_COOKIE_CONSENT_NAME;
+
+	/**
+	 * Plugin name.
+	 *
+	 * @var string
+	 */
+	protected $pluginName = "cookie_consent";
+
+	/**
+	 * Edit form tabs.
+	 *
+	 * @var array
+	 */
+	protected $preftabs = array(
+		LAN_COOKIE_CONSENT_ADMIN_TAB_BANNER,
+		LAN_COOKIE_CONSENT_ADMIN_TAB_COOKIES,
+	);
+
+	/**
+	 * Plugin Preference description array.
+	 *
+	 * @var array
+	 */
+	protected $prefs = array(
+		// Tab 0 — Banner
+		'title'          => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_TITLE,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_TITLE_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'message'        => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_MESSAGE,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_MESSAGE_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'accept'         => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_ACCEPT,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_ACCEPT_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'decline'        => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_DECLINE,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_DECLINE_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'customize'      => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_CUSTOMIZE,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_CUSTOMIZE_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'modalTitle'     => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_MODALTITLE,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_MODALTITLE_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'modalMessage'   => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_MODALMESSAGE,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_MODALMESSAGE_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'savePreferences' => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_SAVEPREFS,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_SAVEPREFS_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'revisitTitle'   => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_REVISIT,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_REVISIT_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+		'expiryDays'     => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_EXPIRY,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_EXPIRY_HELP,
+			'type'  => 'number',
+			'data'  => 'int',
+			'tab'   => 0,
+		),
+		'blockScripts'   => array(
+			'title'      => LAN_COOKIE_CONSENT_ADMIN_BLOCKSCRIPTS,
+			'help'       => LAN_COOKIE_CONSENT_ADMIN_BLOCKSCRIPTS_HELP,
+			'type'       => 'boolean',
+			'writeParms' => 'label=yesno',
+			'data'       => 'int',
+			'tab'        => 0,
+		),
+		'allowedHosts'   => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 0,
+		),
+
+		// Tab 1 — Cookie lists (viewable in the preference center)
+		'cookiesNecessary'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
+			'type'  => 'textarea',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'catNecessaryDesc'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'cookiesFunctional' => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
+			'type'  => 'textarea',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'catFunctionalDesc' => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_FUNCTIONAL,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'cookiesAnalytics'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
+			'type'  => 'textarea',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'catAnalyticsDesc'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_ANALYTICS,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+	);
+
+	/**
+	 * User defined init. Migrates preferences from v1.x/v2.0 installs and
+	 * seeds sensible default cookie lists on first run.
+	 */
+	public function init()
+	{
+		$config = e107::getPlugConfig('cookie_consent');
+		$prefs = $config->getPref();
+
+		// Seed human-readable defaults for text prefs that are still empty.
+		// (plugin.xml stores LAN_ constant names as placeholders; on a fresh
+		// install the stored value can end up empty, which would show blank
+		// fields in this form even though the front-end falls back to the
+		// language strings. Writing the resolved text here keeps admin and
+		// front-end consistent.)
+		$textDefaults = array(
+			'title'           => LAN_COOKIE_CONSENT_FRONT_05,
+			'message'         => LAN_COOKIE_CONSENT_FRONT_01,
+			'accept'          => LAN_COOKIE_CONSENT_FRONT_02,
+			'decline'         => LAN_COOKIE_CONSENT_FRONT_04,
+			'customize'       => LAN_COOKIE_CONSENT_FRONT_06,
+			'modalTitle'      => LAN_COOKIE_CONSENT_FRONT_09,
+			'modalMessage'    => LAN_COOKIE_CONSENT_FRONT_10,
+			'savePreferences' => LAN_COOKIE_CONSENT_FRONT_11,
+			'revisitTitle'    => LAN_COOKIE_CONSENT_FRONT_08,
+		);
+
+		foreach($textDefaults as $key => $default)
+		{
+			if(trim((string) vartrue($prefs[$key], '')) === '')
+			{
+				$config->set($key, $default);
+			}
+		}
+
+		// Category descriptions: do NOT seed English text into the database.
+		// Empty values are intentional — e_header.php falls back to the
+		// translated language strings (LAN_COOKIE_CONSENT_FRONT_30/31/32),
+		// so the descriptions follow the site language automatically.
+		// If an admin previously got English defaults seeded, clear them so
+		// the translation fallback kicks in again.
+		foreach(array('catNecessaryDesc', 'catFunctionalDesc', 'catAnalyticsDesc') as $key)
+		{
+			if(isset($prefs[$key]) && trim((string) $prefs[$key]) !== '')
+			{
+				$stored = trim((string) $prefs[$key]);
+
+				// Detect the old English auto-seed (matches any of the seeded
+				// default descriptions) and remove it so translations apply.
+				$englishSeeds = array(
+					LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY,
+					LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL,
+					LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS,
+				);
+
+				if(in_array($stored, $englishSeeds, true))
+				{
+					$config->delete($key);
+				}
+			}
+		}
+
+		// Migrate old 'dismiss' pref to new 'accept' pref (v1.x -> v2.0).
+		if(!empty($prefs['dismiss']) && empty($prefs['accept']))
+		{
+			$config->set('accept', $prefs['dismiss']);
+		}
+
+		// Migrate old Silktide theme names / remove obsolete prefs (v1.x -> v2.x).
+		foreach(array('cdn', 'container', 'path', 'domain', 'theme', 'position', 'target', 'link', 'learnMore') as $obsolete)
+		{
+			if(isset($prefs[$obsolete]))
+			{
+				$config->delete($obsolete);
+			}
+		}
+
+		// Sensible defaults for fresh installs.
+		if(empty($prefs['expiryDays']))
+		{
+			$config->set('expiryDays', 180);
+		}
+
+		// Seed default cookie lists once (only if the pref is still empty).
+		if(trim((string) vartrue($prefs['cookiesNecessary'], '')) === '')
+		{
+			$config->set('cookiesNecessary', implode("\n", array(
+				'# One cookie per line:  name | duration | description',
+				'PHPSESSID | session | e107 login/session cookie. Strictly necessary — cannot be disabled.',
+			)));
+			$config->set('catNecessaryDesc', LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY);
+
+			$config->set('cookiesFunctional', implode("\n", array(
+				'# One cookie per line:  name | duration | description',
+				'e107_tzOffset | session | Remembers the user\'s timezone offset setting.',
+			)));
+			$config->set('catFunctionalDesc', LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL);
+
+			$config->set('cookiesAnalytics', '# One cookie per line:  name | duration | description');
+			$config->set('catAnalyticsDesc', LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS);
+		}
+	}
+
+}
+
+
+new cookie_consent_admin();
+
+require_once(e_ADMIN . "auth.php");
+e107::getAdminUI()->runPage();
+require_once(e_ADMIN . "footer.php");
+exit;

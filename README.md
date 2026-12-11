@@ -1,0 +1,122 @@
+# Cookie Consent — e107 plugin v2.1
+
+A GDPR/AVG-compliant cookie consent banner for [e107 CMS](https://e107.org) **2.3.13+** — fully local, no external libraries, no CDN, no jQuery. Everything ships inside the plugin folder.
+
+## Warning / Disclaimer
+
+Please note! Although we have made every effort and conducted extensive testing, 
+you must ALWAYS create a system backup before applying our code. We are under no 
+circumstances responsible for any damage or data loss resulting from the use of 
+our code. It is impossible to test every possible combination of systems, CMS 
+versions, servers, and PHP versions currently in use.
+
+---
+
+## Highlights
+
+- **Fully self-contained.** The old v1.x relied on Silktide's abandoned `cookieconsent2` library (CDN or manual install). v2.x bundles its own vanilla JavaScript (~800 lines) and CSS — nothing is downloaded at runtime, no jQuery dependency.
+- **Zero cookies before consent.** The visitor's choice is stored in `localStorage`, so the plugin itself never sets a cookie until consent is given — a GDPR advantage over cookie-based banners.
+- **CookieYes-style design.** Floating card (bottom-left) with a preference-center modal: per-category accordions and a viewable cookie list (name | duration | description), modeled after CookieYes' "box" banner but rebuilt natively with `cc-*` classes — no copied code.
+- **Real choice, every time.** Accept All / Decline / Customize in the banner; inside the modal, Accept All flips all toggles ON and Decline flips them OFF (the modal stays open), and only **"Save My Preferences"** commits the current toggle states and closes it. Necessary cookies are "Always Active" with a locked switch.
+- **Cookie lists per category.** Admins maintain one cookie list per category (Necessary / Functional / Analytics) in `name | duration | description` format; visitors can inspect exactly which cookies each category uses.
+- **Privacy policy link from e107 core.** When the URL is filled in under **Admin UI → Preferences → GDPR Settings → "URL to the Privacy Policy"**, a translated "Privacybeleid / Privacy Policy" link appears in the banner and the preference center automatically.
+- **Floating cookie settings button.** A classy line-art cookie icon (bottom-left) lets visitors re-open their preferences at any time — consent can always be changed or withdrawn.
+- **Optional third-party script blocking.** Cross-origin `<script>` tags are neutralized (`type="text/plain"` + `data-cc-src` restore) until consent, with a per-domain whitelist and a MutationObserver for dynamically added scripts. Best-effort by nature (see limitations).
+- **Multilingual.** English and Dutch language files included; all texts follow the site language. Category descriptions fall back to translated language strings unless overridden in the admin.
+- **Accessible & theme-proof.** Keyboard-friendly, ARIA labels, hardened CSS (`!important` on shape-critical properties) so e107/Bootstrap themes can't turn buttons into rectangles.
+
+## Requirements
+
+- [e107 CMS](https://e107.org) **2.3.13+**
+- PHP 7.4+ / 8.x
+
+## Installation
+
+1. Copy the `cookie_consent` folder into `e107_plugins/`.
+2. Activate the plugin in **Admin UI → e107 → Plugin Manager**.
+   Upgrading from v1.x? Settings are migrated automatically (obsolete Silktide prefs like `cdn`, `container`, `link`, `learnMore` are removed on first admin visit). You can delete any old `cookieconsent2` folder from `e107_web/lib/` — it is no longer used.
+3. Optionally fill in **Admin UI → Preferences → GDPR Settings → "URL to the Privacy Policy"** to show a privacy link in the banner and preference center.
+4. Configure texts and cookie lists at **Admin UI → Cookie Consent**.
+
+## Configuration (Admin UI → Cookie Consent)
+
+### Banner tab
+
+| Setting | Description |
+|---|---|
+| Title / Message | Banner headline and body text (defaults from the language file). |
+| Accept All / Decline / Customize button labels | Banner button texts. |
+| Preference center title / message | Modal header and intro text. |
+| Save My Preferences label | The single commit-and-close button in the modal. |
+| Cookie settings button tooltip | Tooltip of the floating revisit button. |
+| Expiry days | How long the consent choice is remembered (default 180) before asking again. |
+| Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
+| Allowed script hosts | Comma-separated whitelist for that blocking, e.g. `cdn.example.com`. |
+
+### Cookie Lists tab
+
+One textarea per category (Necessary / Functional / Analytics), one cookie per line:
+
+```
+# name | duration | description
+PHPSESSID | Session | Maintains your login session.
+e107_tzOffset | 1 year | Remembers the user's timezone offset setting.
+```
+
+Lines starting with `#` and empty lines are ignored. HTML entities in descriptions are decoded automatically. Category descriptions can be overridden per category; when left at their default they follow the site language via the language files.
+
+## Developer API
+
+```js
+e107CookieConsent.get();           // 'accepted' | 'declined' | null (no choice yet)
+e107CookieConsent.set('accepted'); // or 'declined' — programmatic consent
+e107CookieConsent.open();          // re-show the banner
+e107CookieConsent.customize();     // open the preference center directly
+e107CookieConsent.close();         // hide the banner
+
+document.addEventListener('cookieconsentchange', function (e) {
+    if (e.detail.consented) { /* load optional scripts here */ }
+});
+```
+
+The `<html>` element carries `data-cookie-consent="granted|denied|pending"` so themes and CSS can react to the state. Consent is stored in `localStorage` under the key `e107CookieConsent`:
+
+```json
+{ "choice": "accepted", "categories": { "necessary": true, "functional": true, "analytics": false }, "ts": 1733865600000 }
+```
+
+## GDPR / AVG notes
+
+The banner mechanics follow European requirements: prior consent before non-essential cookies, a genuine Accept **and** Decline option with equal prominence, freely withdrawable consent (floating button), and the strictly-necessary exemption for session/CSRF cookies. For full compliance you should still have:
+
+1. A public privacy & cookie policy page — easily covered by e107's core GDPR setting (see Installation step 3).
+2. Server-side proof of consent (Article 7 record-keeping) if your legal situation requires it — the `cookieconsentchange` event makes this straightforward to wire up.
+
+## Honest limitations
+
+- **Strictly necessary cookies are never blocked.** The e107 login session (`PHPSESSID`) and CSRF tokens are exempt under GDPR/ePrivacy — blocking them would break login for everyone.
+- Script blocking is **best-effort**: it works for parser-inserted and dynamically added `<script src>` tags, but inline scripts and anything already executed before the banner script runs cannot be stopped by any purely client-side solution. For hard guarantees, gate optional cookies/scripts server-side on the consent state/event.
+
+## File overview
+
+```
+cookie_consent/
+├── plugin.xml                  Plugin manifest (v2.1, compatible 2.3.13+)
+├── e_header.php                Loads bundled css/js; builds JS settings incl. privacy link
+├── admin_config.php            Admin UI: Banner + Cookie Lists tabs, v1.x migration
+├── js/cookie_consent.js        Vanilla-JS banner, preference center, revisit button
+├── css/cookie_consent.css      CookieYes-style design, theme-proof cc-* classes
+├── images/                     Plugin icons (line-art cookie)
+└── languages/
+    ├── English/                front + admin + global language files
+    └── Dutch/                  Volledig vertaald (Nederlands)
+```
+
+## Credits
+
+- **lonalore** — for [e107 CMS](https://e107.org) and years of dedicated stewardship of the project.
+- **Alex-e107nl** — plugin development & Dutch translation, [www.e107.nl](http://www.e107.nl)
+
+## License
+
+GNU GPL v3 — the same license as e107 core.

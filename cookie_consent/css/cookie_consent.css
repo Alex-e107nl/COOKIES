@@ -1,0 +1,600 @@
+/*!
+ * e107 Cookie Consent v2.1 — bundled styles, no external dependencies.
+ * Visual design modelled after the CookieYes "box" banner (see e107sk.com),
+ * rebuilt from scratch with our own class names (cc-*) and inline SVG icons.
+ */
+
+/* --------------------------------------------------------------------- */
+/* Overlay                                                                 */
+/* --------------------------------------------------------------------- */
+
+.cc-overlay {
+	background: #000000;
+	opacity: 0.4;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 9999998;
+}
+
+.cc-hide {
+	display: none !important;
+}
+
+/* --------------------------------------------------------------------- */
+/* Floating "Cookie Settings" revisit button (bottom-left)                 */
+/* --------------------------------------------------------------------- */
+
+.cc-revisit-wrapper {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(145deg, #1c2740 0%, #10182b 100%);
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	position: fixed;
+	bottom: 15px;
+	left: 15px;
+	z-index: 999999;
+	cursor: pointer;
+	box-shadow: 0 4px 14px rgba(16, 24, 43, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
+	border: 1px solid rgba(255, 255, 255, .14);
+	transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.cc-revisit-wrapper:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 18px rgba(16, 24, 43, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+.cc-revisit-wrapper .cc-btn-revisit {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: none;
+	cursor: pointer;
+	margin: 0;
+	padding: 0;
+	line-height: 0;
+}
+
+.cc-revisit-wrapper .cc-btn-revisit:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: 2px;
+	border-radius: 50%;
+}
+
+/* --------------------------------------------------------------------- */
+/* Consent banner (box, bottom-left)                                       */
+/* --------------------------------------------------------------------- */
+
+.cc-consent-container {
+	position: fixed;
+	width: 440px;
+	box-sizing: border-box;
+	z-index: 9999999;
+	border-radius: 6px;
+	bottom: 40px;
+	left: 40px;
+	opacity: 0;
+	transform: translateY(16px);
+	transition: opacity .3s ease, transform .3s ease;
+}
+
+.cc-consent-container.cc-visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.cc-consent-bar {
+	position: relative;
+	background: #ffffff;
+	border: 1px solid #d4d8df;
+	padding: 20px 26px;
+	box-shadow: 0 -1px 10px 0 rgba(172, 171, 171, .3);
+	border-radius: 6px;
+	font-family: inherit;
+	color: #212121;
+}
+
+.cc-consent-bar .cc-banner-btn-close {
+	position: absolute;
+	right: 9px;
+	top: 5px;
+	background: none !important;
+	border: none !important;
+	cursor: pointer;
+	padding: 4px !important;
+	margin: 0 !important;
+	line-height: 0;
+	color: #212121;
+	box-shadow: none !important;
+}
+
+.cc-notice .cc-title {
+	color: #212121;
+	font-weight: 700;
+	font-size: 18px;
+	line-height: 24px;
+	margin: 0 0 12px 0;
+	word-break: break-word;
+}
+
+.cc-notice-des {
+	color: #212121;
+	font-size: 14px;
+	line-height: 24px;
+	font-weight: 400;
+}
+
+.cc-notice-btn-wrapper {
+	display: flex;
+	justify-content: flex-start;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------- */
+/* Buttons                                                                 */
+/* --------------------------------------------------------------------- */
+
+/* !important on shape-critical properties: the active e107/Bootstrap theme
+   otherwise overrides border-radius/padding on generic <button> elements,
+   which made our buttons render as sharp rectangles. */
+.cc-btn {
+	font-size: 14px;
+	font-family: inherit;
+	line-height: 24px;
+	padding: 8px 16px !important;
+	font-weight: 500;
+	border-radius: 6px !important;
+	cursor: pointer;
+	text-align: center;
+	min-height: 0;
+	overflow-wrap: break-word;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	text-transform: none !important;
+	letter-spacing: normal !important;
+}
+
+.cc-btn:hover {
+	opacity: 0.8;
+}
+
+.cc-btn:focus-visible {
+	outline: 2px solid #1863dc;
+	outline-offset: 2px;
+}
+
+.cc-btn-customize,
+.cc-btn-reject,
+.cc-btn-preferences {
+	color: #1863dc !important;
+	background: transparent !important;
+	border: 2px solid #1863dc !important;
+}
+
+.cc-btn-accept {
+	background: #1863dc !important;
+	color: #ffffff !important;
+	border: 2px solid #1863dc !important;
+}
+
+/* --------------------------------------------------------------------- */
+/* Preference center modal                                                 */
+/* --------------------------------------------------------------------- */
+
+.cc-modal {
+	box-shadow: 0 32px 68px rgba(0, 0, 0, .3);
+	margin: 0 auto;
+	position: fixed;
+	max-width: 100%;
+	background: #ffffff;
+	top: 50%;
+	left: 50%;
+	box-sizing: border-box;
+	border-radius: 6px;
+	z-index: 999999999;
+	color: #212121;
+	transform: translate(-50%, 100%);
+	visibility: hidden;
+	transition: all 0s ease;
+	font-family: inherit;
+}
+
+.cc-modal.cc-modal-open {
+	display: flex;
+	visibility: visible;
+	transform: translate(-50%, -50%);
+	top: 50%;
+	left: 50%;
+	transition: all .3s ease;
+	max-height: 100%;
+}
+
+.cc-preference-center {
+	max-height: 79vh;
+	width: 845px;
+	overflow: hidden;
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	border-radius: 6px;
+}
+
+.cc-preference-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 22px 24px;
+	border-bottom: 1px solid #f4f4f4;
+}
+
+.cc-preference-title {
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 24px;
+	word-break: break-word;
+}
+
+.cc-preference-header .cc-btn-close {
+	margin: 0 !important;
+	cursor: pointer;
+	vertical-align: middle;
+	padding: 4px !important;
+	background: none !important;
+	border: none !important;
+	line-height: 0;
+	color: #212121;
+	box-shadow: none !important;
+}
+
+.cc-preference-body-wrapper {
+	padding: 0 24px;
+	flex: 1;
+	overflow: auto;
+	box-sizing: border-box;
+}
+
+.cc-preference-content-wrapper {
+	font-size: 14px;
+	line-height: 24px;
+	font-weight: 400;
+	padding: 12px 0;
+}
+
+/* --------------------------------------------------------------------- */
+/* Privacy policy link (banner + preference center)                       */
+/* --------------------------------------------------------------------- */
+
+.cc-policy-link {
+	display: inline-block;
+	margin-top: 8px;
+	color: #1863dc !important;
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 500;
+	text-decoration: underline !important;
+	cursor: pointer;
+}
+
+.cc-policy-link:hover,
+.cc-policy-link:focus {
+	color: #0e4fb8 !important;
+	text-decoration: none !important;
+}
+
+.cc-modal-policy-row {
+	padding-bottom: 12px;
+}
+
+.cc-horizontal-separator {
+	border-bottom: 1px solid #f4f4f4;
+}
+
+/* --------------------------------------------------------------------- */
+/* Category accordions                                                     */
+/* --------------------------------------------------------------------- */
+
+.cc-accordion-wrapper {
+	margin-bottom: 10px;
+}
+
+.cc-accordion {
+	border-bottom: 1px solid #ebebeb;
+}
+
+.cc-accordion:last-child {
+	border-bottom: none;
+}
+
+.cc-accordion .cc-accordion-item {
+	display: flex;
+	margin-top: 10px;
+}
+
+.cc-accordion .cc-accordion-body {
+	display: none;
+}
+
+.cc-accordion.cc-accordion-active .cc-accordion-body {
+	display: block;
+	padding: 0 22px;
+	margin-bottom: 16px;
+}
+
+.cc-accordion-header-wrapper {
+	cursor: pointer;
+	width: 100%;
+}
+
+.cc-accordion-item .cc-accordion-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.cc-accordion-btn {
+	font-size: 16px;
+	font-family: inherit;
+	color: #212121;
+	line-height: 24px;
+	background: none !important;
+	border: none !important;
+	font-weight: 700;
+	padding: 0 !important;
+	margin: 0 !important;
+	cursor: pointer;
+	text-align: left;
+	box-shadow: none !important;
+	text-transform: none !important;
+}
+
+.cc-accordion-btn:focus-visible {
+	outline: 2px solid #1863dc;
+	outline-offset: 2px;
+}
+
+.cc-always-active {
+	color: #6c757d;
+	font-weight: 600;
+	line-height: 24px;
+	font-size: 14px;
+	white-space: nowrap;
+	margin-left: auto;
+}
+
+.cc-accordion-header-des {
+	font-size: 14px;
+	line-height: 24px;
+	margin: 10px 0 16px 0;
+}
+
+.cc-accordion-chevron {
+	margin-right: 22px;
+	position: relative;
+	cursor: pointer;
+	align-self: flex-start;
+	color: #212121;
+}
+
+.cc-accordion .cc-chevron::before {
+	content: "";
+	position: absolute;
+	border-right: 1.4px solid;
+	border-bottom: 1.4px solid;
+	border-color: inherit;
+	height: 6px;
+	width: 6px;
+	transform: rotate(-45deg);
+	transition: all .2s ease-in-out;
+	top: 8px;
+}
+
+.cc-accordion.cc-accordion-active .cc-chevron::before {
+	transform: rotate(45deg);
+}
+
+/* --------------------------------------------------------------------- */
+/* Cookie list (audit table)                                               */
+/* --------------------------------------------------------------------- */
+
+.cc-audit-table {
+	background: #f4f4f4;
+	border-radius: 6px;
+	color: #212121;
+}
+
+.cc-audit-table .cc-empty-cookies-text {
+	font-size: 12px;
+	line-height: 24px;
+	margin: 0;
+	padding: 10px;
+	word-break: break-word;
+}
+
+.cc-audit-table .cc-cookie-des-table {
+	font-size: 12px;
+	line-height: 24px;
+	font-weight: normal;
+	padding: 15px 10px;
+	border-bottom: 1px solid #ebebeb;
+	margin: 0;
+	list-style: none;
+}
+
+.cc-audit-table .cc-cookie-des-table:last-child {
+	border-bottom: none;
+}
+
+.cc-audit-table .cc-cookie-des-table li {
+	list-style-type: none;
+	display: flex;
+	padding: 3px 0;
+}
+
+.cc-audit-table .cc-cookie-des-table li:first-child {
+	padding-top: 0;
+}
+
+.cc-cookie-name {
+	width: 120px;
+	font-weight: 600;
+	word-break: break-word;
+	overflow-wrap: break-word;
+	flex-shrink: 0;
+}
+
+.cc-cookie-desc {
+	flex: 1;
+	word-break: break-word;
+	overflow-wrap: break-word;
+	margin-left: 8px;
+}
+
+/* --------------------------------------------------------------------- */
+/* Modal footer                                                            */
+/* --------------------------------------------------------------------- */
+
+.cc-footer-wrapper {
+	position: relative;
+}
+
+.cc-prefrence-btn-wrapper {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: center;
+	padding: 22px 24px;
+	border-top: 1px solid #f4f4f4;
+}
+
+/* --------------------------------------------------------------------- */
+/* Toggle switch                                                           */
+/* --------------------------------------------------------------------- */
+
+.cc-switch {
+	display: flex;
+	flex-shrink: 0;
+	margin-left: 12px;
+}
+
+.cc-switch input[type="checkbox"] {
+	position: relative;
+	width: 44px;
+	height: 24px;
+	margin: 0;
+	background: #d0d5d2;
+	-webkit-appearance: none;
+	appearance: none;
+	border-radius: 50px;
+	cursor: pointer;
+	outline: 0;
+	border: none;
+}
+
+.cc-switch input[type="checkbox"]:checked {
+	background: #1863dc;
+}
+
+/* Disabled (necessary category): locked in the ON position, slightly muted. */
+.cc-switch input[type="checkbox"]:disabled {
+	cursor: not-allowed;
+	opacity: 0.85;
+}
+
+.cc-switch input[type="checkbox"]:before {
+	position: absolute;
+	content: "";
+	height: 20px;
+	width: 20px;
+	left: 2px;
+	bottom: 2px;
+	border-radius: 50%;
+	background-color: #ffffff;
+	transition: .4s;
+	margin: 0;
+}
+
+.cc-switch input[type="checkbox"]:checked:before {
+	transform: translateX(20px);
+}
+
+.cc-switch input[type="checkbox"]:focus-visible {
+	outline: 2px solid #1863dc;
+	outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------- */
+/* Responsive                                                              */
+/* --------------------------------------------------------------------- */
+
+@media (max-width: 576px) {
+	.cc-consent-container {
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		border-radius: 0;
+	}
+
+	.cc-consent-bar {
+		padding: 20px 24px;
+		border-radius: 0;
+		border-left: none;
+		border-right: none;
+		border-bottom: none;
+	}
+
+	.cc-notice-btn-wrapper {
+		gap: 10px;
+		flex-direction: column;
+	}
+
+	.cc-notice-btn-wrapper .cc-btn {
+		width: 100%;
+		order: 2;
+	}
+
+	.cc-notice-btn-wrapper .cc-btn-customize { order: 2; }
+	.cc-notice-btn-wrapper .cc-btn-reject { order: 3; }
+	.cc-notice-btn-wrapper .cc-btn-accept { order: 1; }
+
+	.cc-modal {
+		max-width: calc(100% - 16px);
+	}
+
+	.cc-preference-center {
+		max-height: 100vh;
+	}
+
+	.cc-prefrence-btn-wrapper {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.cc-prefrence-btn-wrapper .cc-btn {
+		width: 100%;
+	}
+}
+
+@media (max-width: 440px) {
+	.cc-consent-container {
+		width: 100%;
+	}
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+	.cc-consent-container,
+	.cc-modal {
+		transition: none;
+	}
+}

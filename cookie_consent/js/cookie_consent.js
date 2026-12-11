@@ -1,0 +1,878 @@
+/*!
+ * e107 Cookie Consent v2.1
+ * Self-contained cookie consent banner for the e107 CMS "Cookie Consent" plugin.
+ * No external libraries, no jQuery, no CDN — everything ships with the plugin.
+ *
+ * Design inspired by CookieYes' "box" banner: floating card + preference-center
+ * modal with per-category accordions and a viewable cookie list (audit table).
+ *
+ * - Stores the visitor's choice in localStorage (no cookies are set before consent).
+ * - Optional best-effort blocking of third-party scripts until consent is given.
+ * - Public API: window.e107CookieConsent.get() / .set(choice) / .open() / .close()
+ * - Event: document fires "cookieconsentchange" with detail {choice, consented}.
+ */
+(function (window, document)
+{
+	'use strict';
+
+	var STORAGE_KEY = 'e107CookieConsent';
+	var DAY_MS = 86400000;
+
+	// Settings are injected by e107 AFTER this file may have loaded (script order
+	// is not guaranteed), so resolve them lazily — never cache at load time.
+	function getSettings()
+	{
+		return (window.e107 && window.e107.settings && window.e107.settings.cookie_consent) || {};
+	}
+
+	var settings = getSettings();
+
+	function refreshSettings()
+	{
+		settings = getSettings();
+		return settings;
+	}
+
+	function getExpiryDays()
+	{
+		var days = parseInt(refreshSettings().expiryDays, 10);
+		return (days > 0) ? days : 180;
+	}
+
+	function isBlockScriptsEnabled()
+	{
+		return !!parseInt(refreshSettings().blockScripts, 10);
+	}
+
+	/* Cookie categories shown in the preference center. */
+	var CATEGORIES = [
+		{slug: 'necessary', necessary: true},
+		{slug: 'functional', necessary: false},
+		{slug: 'analytics', necessary: false}
+	];
+
+	/* --------------------------------------------------------------------- */
+	/* Consent storage (localStorage — zero cookies before consent)           */
+	/* --------------------------------------------------------------------- */
+
+	function readConsent()
+	{
+		try
+		{
+			var raw = window.localStorage.getItem(STORAGE_KEY);
+			if (!raw)
+			{
+				return null;
+			}
+
+			var data = JSON.parse(raw);
+
+			if (!data || (data.choice !== 'accepted' && data.choice !== 'declined'))
+			{
+				return null;
+			}
+
+			if (typeof data.ts === 'number' && (Date.now() - data.ts) > getExpiryDays() * DAY_MS)
+			{
+				window.localStorage.removeItem(STORAGE_KEY); // consent expired — ask again
+				return null;
+			}
+
+			return data;
+		}
+		catch (e)
+		{
+			return null;
+		}
+	}
+
+	function writeConsent(choice, categories)
+	{
+		try
+		{
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+				choice: choice,
+				categories: categories || {},
+				ts: Date.now()
+			}));
+		}
+		catch (e)
+		{
+			/* localStorage unavailable (private mode etc.) — banner will reappear each visit. */
+		}
+	}
+
+	function applyState(choice, categories)
+	{
+		document.documentElement.setAttribute('data-cookie-consent', choice === 'accepted' ? 'granted' : 'denied');
+
+		try
+		{
+			document.dispatchEvent(new CustomEvent('cookieconsentchange', {
+				detail: {choice: choice, consented: choice === 'accepted', categories: categories || {}}
+			}));
+		}
+		catch (e)
+		{
+			/* Very old browsers: ignore. */
+		}
+
+		if (choice === 'accepted')
+		{
+			releaseDeferredScripts();
+		}
+	}
+
+	function categoryConsent(slug)
+	{
+		var data = readConsent();
+		if (!data || !data.categories)
+		{
+			return false;
+		}
+		return !!data.categories[slug];
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* Best-effort third-party script blocking                                */
+	/* --------------------------------------------------------------------- */
+
+	function allowedHosts()
+	{
+		var list = [];
+		refreshSettings();
+		if (settings.allowedHosts)
+		{
+			String(settings.allowedHosts).split(/[,\s]+/).forEach(function (host)
+			{
+				host = host.replace(/^\.+/, '').toLowerCase();
+				if (host)
+				{
+					list.push(host);
+				}
+			});
+		}
+		return list;
+	}
+
+	function shouldDefer(src)
+	{
+		if (!isBlockScriptsEnabled() || !src)
+		{
+			return false;
+		}
+
+		try
+		{
+			var url = new URL(src, window.location.href);
+
+			if (url.protocol === 'data:' || url.origin === window.location.origin)
+			{
+				return false; // same-origin scripts always run
+			}
+
+			var hostname = url.hostname.toLowerCase();
+			var hosts = allowedHosts();
+
+			for (var i = 0; i < hosts.length; i++)
+			{
+				if (hostname === hosts[i] || hostname.slice(-(hosts[i].length + 1)) === '.' + hosts[i])
+				{
+					return false; // whitelisted
+				}
+			}
+
+			return true;
+		}
+		catch (e)
+		{
+			return false;
+		}
+	}
+
+	function deferScript(el)
+	{
+		if (!el || el.tagName !== 'SCRIPT' || !el.src || el.getAttribute('data-cc-src'))
+		{
+			return;
+		}
+
+		el.setAttribute('data-cc-src', el.src);
+		el.type = 'text/plain'; // neutralises execution
+		el.removeAttribute('src');
+	}
+
+	function releaseDeferredScripts()
+	{
+		var deferred = document.querySelectorAll('script[data-cc-src]');
+
+		for (var i = 0; i < deferred.length; i++)
+		{
+			var el = deferred[i];
+			var src = el.getAttribute('data-cc-src');
+			el.removeAttribute('data-cc-src');
+			el.type = '';
+			el.src = src; // re-inserted into the document flow on next tick if already in DOM
+		}
+	}
+
+	function scanAndDefer(root)
+	{
+		if (!isBlockScriptsEnabled() || readConsent())
+		{
+			return;
+		}
+
+		var scripts = (root && root.querySelectorAll) ? root.querySelectorAll('script[src]') : [];
+
+		for (var i = 0; i < scripts.length; i++)
+		{
+			if (shouldDefer(scripts[i].src))
+			{
+				deferScript(scripts[i]);
+			}
+		}
+	}
+
+	function initScriptBlocking()
+	{
+		scanAndDefer(document);
+
+		if (!isBlockScriptsEnabled() || !window.MutationObserver)
+		{
+			return;
+		}
+
+		var observer = new MutationObserver(function (mutations)
+		{
+			mutations.forEach(function (mutation)
+			{
+				for (var i = 0; i < mutation.addedNodes.length; i++)
+				{
+					var node = mutation.addedNodes[i];
+					if (node.nodeType !== 1)
+					{
+						continue;
+					}
+					if (node.tagName === 'SCRIPT' && shouldDefer(node.src))
+					{
+						deferScript(node);
+					}
+					scanAndDefer(node);
+				}
+			});
+		});
+
+		observer.observe(document.documentElement, {childList: true, subtree: true});
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* DOM helpers                                                            */
+	/* --------------------------------------------------------------------- */
+
+	function el(tag, className, text)
+	{
+		var node = document.createElement(tag);
+		if (className)
+		{
+			node.className = className;
+		}
+		if (text !== undefined && text !== null)
+		{
+			node.textContent = text; // safe: no HTML injection from admin prefs
+		}
+		return node;
+	}
+
+	function closeIcon()
+	{
+		// Inline SVG "X" — keeps us dependency-free (no image files, no icon fonts).
+		var svgNS = 'http://www.w3.org/2000/svg';
+		var svg = document.createElementNS(svgNS, 'svg');
+		svg.setAttribute('viewBox', '0 0 14 14');
+		svg.setAttribute('width', '12');
+		svg.setAttribute('height', '12');
+		svg.setAttribute('aria-hidden', 'true');
+
+		var path = document.createElementNS(svgNS, 'path');
+		path.setAttribute('d', 'M1.7.3L.3 1.7 5.6 7 .3 12.3l1.4 1.4L7 8.4l5.3 5.3 1.4-1.4L8.4 7l5.3-5.3L12.3.3 7 5.6 1.7.3z');
+		path.setAttribute('fill', 'currentColor');
+
+		svg.appendChild(path);
+		return svg;
+	}
+
+	function chevron()
+	{
+		var i = el('i', 'cc-chevron');
+		i.setAttribute('aria-hidden', 'true');
+		return i;
+	}
+
+	/* Privacy policy link (URL from plugin setting or e107 core GDPR prefs). */
+	function buildPolicyLink()
+	{
+		var a = document.createElement('a');
+		a.className = 'cc-policy-link';
+		a.href = settings.privacyLink;
+		a.textContent = settings.privacyLinkLabel || 'Privacy Policy';
+		a.target = '_blank';
+		a.rel = 'noopener noreferrer';
+
+		return a;
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* Banner (CookieYes-style box, bottom-left)                              */
+	/* --------------------------------------------------------------------- */
+
+	var banner = null;
+	var modal = null;
+	var overlay = null;
+	var revisitBtn = null;
+
+	function buildBanner()
+	{
+		refreshSettings(); // settings may have arrived after script load
+		banner = el('div', 'cc-consent-container');
+		banner.setAttribute('tabindex', '0');
+
+		var bar = el('div', 'cc-consent-bar');
+
+		var closeBtn = el('button', 'cc-banner-btn-close');
+		closeBtn.type = 'button';
+		closeBtn.setAttribute('aria-label', settings.closeLabel || 'Close');
+		closeBtn.appendChild(closeIcon());
+		closeBtn.addEventListener('click', function ()
+		{
+			// Closing without a choice: remember as "declined" so we don't nag,
+			// but keep it re-openable via the floating button.
+			setChoice('declined');
+		});
+		bar.appendChild(closeBtn);
+
+		var notice = el('div', 'cc-notice');
+
+		if (settings.title)
+		{
+			var title = el('p', 'cc-title', settings.title);
+			title.setAttribute('role', 'heading');
+			title.setAttribute('aria-level', '1');
+			notice.appendChild(title);
+		}
+
+		var group = el('div', 'cc-notice-group');
+
+		var des = el('div', 'cc-notice-des', settings.message || 'This website uses cookies.');
+		group.appendChild(des);
+
+		if (settings.privacyLink)
+		{
+			group.appendChild(buildPolicyLink());
+		}
+
+		var btnWrap = el('div', 'cc-notice-btn-wrapper');
+
+		var customizeBtn = el('button', 'cc-btn cc-btn-customize', settings.customize || 'Customize');
+		customizeBtn.type = 'button';
+		customizeBtn.addEventListener('click', openModal);
+		btnWrap.appendChild(customizeBtn);
+
+		var declineBtn = el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline');
+		declineBtn.type = 'button';
+		declineBtn.addEventListener('click', function ()
+		{
+			setChoice('declined');
+		});
+		btnWrap.appendChild(declineBtn);
+
+		var acceptBtn = el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All');
+		acceptBtn.type = 'button';
+		acceptBtn.addEventListener('click', function ()
+		{
+			var allCategories = {};
+			CATEGORIES.forEach(function (category)
+			{
+				allCategories[category.slug] = true;
+			});
+
+			setChoice('accepted', allCategories);
+		});
+		btnWrap.appendChild(acceptBtn);
+
+		group.appendChild(btnWrap);
+		notice.appendChild(group);
+		bar.appendChild(notice);
+		banner.appendChild(bar);
+
+		return banner;
+	}
+
+	function showBanner()
+	{
+		if (banner && banner.parentNode)
+		{
+			return;
+		}
+
+		if (!banner)
+		{
+			buildBanner();
+		}
+
+		document.body.appendChild(banner);
+
+		window.requestAnimationFrame(function ()
+		{
+			banner.classList.add('cc-visible');
+		});
+
+		showRevisitButton();
+	}
+
+	function hideBanner()
+	{
+		if (!banner || !banner.parentNode)
+		{
+			return;
+		}
+
+		banner.classList.remove('cc-visible');
+		window.setTimeout(function ()
+		{
+			if (banner && banner.parentNode && !banner.classList.contains('cc-visible'))
+			{
+				banner.parentNode.removeChild(banner);
+			}
+		}, 350);
+	}
+
+	/* Floating "Cookie Settings" button (revisit consent), bottom-left. */
+	function showRevisitButton()
+	{
+		if (revisitBtn && revisitBtn.parentNode)
+		{
+			return;
+		}
+
+		if (!revisitBtn)
+		{
+			revisitBtn = el('div', 'cc-revisit-wrapper');
+
+			var btn = el('button', 'cc-btn-revisit');
+			btn.type = 'button';
+			btn.setAttribute('aria-label', settings.revisitTitle || 'Cookie Settings');
+			btn.title = settings.revisitTitle || 'Cookie Settings';
+
+			// Inline SVG: elegant line-art cookie with a subtle shine (classy, monochrome).
+			var svgNS = 'http://www.w3.org/2000/svg';
+			var svg = document.createElementNS(svgNS, 'svg');
+			svg.setAttribute('viewBox', '0 0 32 32');
+			svg.setAttribute('width', '26');
+			svg.setAttribute('height', '26');
+			svg.setAttribute('aria-hidden', 'true');
+			svg.setAttribute('fill', 'none');
+			svg.setAttribute('stroke', '#ffffff');
+			svg.setAttribute('stroke-width', '1.6');
+			svg.setAttribute('stroke-linecap', 'round');
+			svg.setAttribute('stroke-linejoin', 'round');
+
+			// Cookie outline with the classic "bite" on the top right.
+			var body = document.createElementNS(svgNS, 'path');
+			body.setAttribute('d', 'M27.5 15.6a11.5 11.5 0 1 0-11.1 14.4c1.6 0 3.1-.3 4.5-.9');
+			body.setAttribute('d', 'M22.8 4.9c-1 .6-1.6 1.7-1.6 2.9 0 1.9 1.5 3.4 3.4 3.4 1.2 0 2.3-.6 2.9-1.6');
+			svg.appendChild(body);
+
+			// Chocolate chips as small filled dots.
+			[[11.5, 11], [18.5, 14.5], [10.5, 19], [16.5, 21.5], [21.5, 19.5]].forEach(function (p)
+			{
+				var chip = document.createElementNS(svgNS, 'circle');
+				chip.setAttribute('cx', String(p[0]));
+				chip.setAttribute('cy', String(p[1]));
+				chip.setAttribute('r', '1.3');
+				chip.setAttribute('fill', '#ffffff');
+				chip.setAttribute('stroke', 'none');
+				svg.appendChild(chip);
+			});
+
+			btn.appendChild(svg);
+			btn.addEventListener('click', function ()
+			{
+				openModal();
+			});
+
+			revisitBtn.appendChild(btn);
+		}
+
+		document.body.appendChild(revisitBtn);
+	}
+
+	function hideRevisitButton()
+	{
+		if (revisitBtn && revisitBtn.parentNode)
+		{
+			revisitBtn.parentNode.removeChild(revisitBtn);
+		}
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* Preference center modal with cookie list                               */
+	/* --------------------------------------------------------------------- */
+
+	function buildCookieTable(categorySlug)
+	{
+		var table = el('div', 'cc-audit-table');
+		var cookies = (settings.cookies && settings.cookies[categorySlug]) || [];
+
+		if (!cookies.length)
+		{
+			table.appendChild(el('p', 'cc-empty-cookies-text', settings.emptyCookiesText || 'No cookies to display.'));
+			return table;
+		}
+
+		var ul = el('ul', 'cc-cookie-des-table');
+
+		cookies.forEach(function (cookie)
+		{
+			var li = el('li');
+			li.appendChild(el('div', 'cc-cookie-name', cookie.name || ''));
+			li.appendChild(el('div', 'cc-cookie-desc', [cookie.duration, cookie.description].filter(Boolean).join(' — ')));
+			ul.appendChild(li);
+		});
+
+		table.appendChild(ul);
+		return table;
+	}
+
+	function buildModal()
+	{
+		refreshSettings(); // settings may have arrived after script load
+		modal = el('div', 'cc-modal');
+		modal.setAttribute('tabindex', '0');
+
+		var center = el('div', 'cc-preference-center');
+
+		// Header
+		var header = el('div', 'cc-preference-header');
+		var title = el('span', 'cc-preference-title', settings.modalTitle || 'Customize Consent Preferences');
+		title.setAttribute('role', 'heading');
+		title.setAttribute('aria-level', '1');
+		header.appendChild(title);
+
+		var closeBtn = el('button', 'cc-btn-close');
+		closeBtn.type = 'button';
+		closeBtn.setAttribute('aria-label', settings.closeLabel || 'Close');
+		closeBtn.appendChild(closeIcon());
+		closeBtn.addEventListener('click', closeModal);
+		header.appendChild(closeBtn);
+
+		center.appendChild(header);
+
+		// Body
+		var bodyWrap = el('div', 'cc-preference-body-wrapper');
+
+		if (settings.modalMessage)
+		{
+			bodyWrap.appendChild(el('div', 'cc-preference-content-wrapper', settings.modalMessage));
+		}
+
+		if (settings.privacyLink)
+		{
+			var policyRow = el('div', 'cc-modal-policy-row');
+			policyRow.appendChild(buildPolicyLink());
+			bodyWrap.appendChild(policyRow);
+		}
+
+		bodyWrap.appendChild(el('div', 'cc-horizontal-separator'));
+
+		var accordionWrap = el('div', 'cc-accordion-wrapper');
+
+		CATEGORIES.forEach(function (category)
+		{
+			var acc = el('div', 'cc-accordion');
+			acc.id = 'ccDetailCategory' + category.slug;
+
+			var item = el('div', 'cc-accordion-item');
+
+			var chevWrap = el('div', 'cc-accordion-chevron');
+			chevWrap.appendChild(chevron());
+			item.appendChild(chevWrap);
+
+			var headerWrapper = el('div', 'cc-accordion-header-wrapper');
+			var row = el('div', 'cc-accordion-header');
+
+			var catBtn = el('button', 'cc-accordion-btn', settings.categoryTitles && settings.categoryTitles[category.slug] || category.slug);
+			catBtn.type = 'button';
+			catBtn.setAttribute('aria-expanded', 'false');
+			row.appendChild(catBtn);
+
+			if (category.necessary)
+			{
+				// Necessary category: "Always Active" label on the left,
+				// disabled switch locked in the ON position on the right —
+				// same alignment as the other categories' toggles.
+				row.appendChild(el('span', 'cc-always-active', settings.alwaysActive || 'Always Active'));
+
+				var necSw = el('div', 'cc-switch');
+				var necInput = document.createElement('input');
+				necInput.type = 'checkbox';
+				necInput.id = 'ccSwitch' + category.slug;
+				necInput.checked = true;
+				necInput.disabled = true;
+				necInput.setAttribute('aria-label', (settings.categoryTitles && settings.categoryTitles[category.slug] || category.slug) + ' — ' + (settings.alwaysActive || 'Always Active'));
+				necSw.appendChild(necInput);
+				row.appendChild(necSw);
+			}
+			else
+			{
+				var sw = el('div', 'cc-switch');
+				var input = document.createElement('input');
+				input.type = 'checkbox';
+				input.id = 'ccSwitch' + category.slug;
+				input.checked = categoryConsent(category.slug);
+				input.setAttribute('aria-label', settings.categoryToggleLabel || 'Toggle category');
+				sw.appendChild(input);
+				row.appendChild(sw);
+
+				(function (slug, checkbox)
+				{
+					checkbox.addEventListener('change', function ()
+					{
+						acc.classList.toggle('cc-accordion-active', checkbox.checked);
+						catBtn.setAttribute('aria-expanded', checkbox.checked ? 'true' : 'false');
+					});
+				}(category.slug, input));
+			}
+
+			headerWrapper.appendChild(row);
+
+			if (settings.categoryDescriptions && settings.categoryDescriptions[category.slug])
+			{
+				headerWrapper.appendChild(el('div', 'cc-accordion-header-des', settings.categoryDescriptions[category.slug]));
+			}
+
+			item.appendChild(headerWrapper);
+			acc.appendChild(item);
+
+			var body = el('div', 'cc-accordion-body');
+			body.appendChild(buildCookieTable(category.slug));
+			acc.appendChild(body);
+
+			catBtn.addEventListener('click', function ()
+			{
+				var active = acc.classList.toggle('cc-accordion-active');
+				catBtn.setAttribute('aria-expanded', active ? 'true' : 'false');
+			});
+
+			accordionWrap.appendChild(acc);
+		});
+
+		bodyWrap.appendChild(accordionWrap);
+		center.appendChild(bodyWrap);
+
+		// Footer buttons
+		var footer = el('div', 'cc-footer-wrapper');
+		var btnWrapper = el('div', 'cc-prefrence-btn-wrapper');
+
+		var rejectBtn = el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline');
+		rejectBtn.type = 'button';
+		rejectBtn.addEventListener('click', function ()
+		{
+			// Mirror of "Accept All": flip every optional toggle to OFF so the
+			// visitor sees all switches in the OFF position. The modal stays open;
+			// only "Save My Preferences" closes it. The declined choice is
+			// committed immediately underneath, so nothing is lost if the visitor
+			// instead closes via X or an overlay click.
+			CATEGORIES.forEach(function (category)
+			{
+				if (category.necessary)
+				{
+					return;
+				}
+
+				var checkbox = document.getElementById('ccSwitch' + category.slug);
+				if (checkbox)
+				{
+					checkbox.checked = false;
+				}
+			});
+
+			var declinedCategories = {};
+			CATEGORIES.forEach(function (category)
+			{
+				declinedCategories[category.slug] = !!category.necessary;
+			});
+
+			writeConsent('declined', declinedCategories);
+			applyState('declined', declinedCategories);
+			showRevisitButton();
+		});
+		btnWrapper.appendChild(rejectBtn);
+
+		var saveBtn = el('button', 'cc-btn cc-btn-preferences', settings.savePreferences || 'Save My Preferences');
+		saveBtn.type = 'button';
+		saveBtn.addEventListener('click', function ()
+		{
+			var categories = {};
+			CATEGORIES.forEach(function (category)
+			{
+				if (category.necessary)
+				{
+					categories[category.slug] = true;
+					return;
+				}
+
+				var checkbox = document.getElementById('ccSwitch' + category.slug);
+				categories[category.slug] = !!(checkbox && checkbox.checked);
+			});
+
+			var anyOptional = CATEGORIES.some(function (c) { return !c.necessary && categories[c.slug]; });
+			setChoice(anyOptional ? 'accepted' : 'declined', categories);
+			closeModal();
+		});
+		btnWrapper.appendChild(saveBtn);
+
+		var acceptAllBtn = el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All');
+		acceptAllBtn.type = 'button';
+		acceptAllBtn.addEventListener('click', function ()
+		{
+			// Flip every optional toggle to ON so the visitor sees all switches
+			// in the ON position. Accordions are left as they are (not force-opened).
+			// The modal stays open; "Save My Preferences" is what closes it. The
+			// choice is committed immediately underneath, so nothing is lost if the
+			// visitor instead closes via X or an overlay click.
+			CATEGORIES.forEach(function (category)
+			{
+				if (category.necessary)
+				{
+					return;
+				}
+
+				var checkbox = document.getElementById('ccSwitch' + category.slug);
+				if (checkbox)
+				{
+					checkbox.checked = true;
+				}
+			});
+
+			// Commit the "all accepted" choice immediately so nothing is lost if
+			// the visitor closes the modal via X or overlay click.
+			var allCategories = {};
+			CATEGORIES.forEach(function (category)
+			{
+				allCategories[category.slug] = true;
+			});
+
+			writeConsent('accepted', allCategories);
+			applyState('accepted', allCategories);
+			showRevisitButton();
+		});
+		btnWrapper.appendChild(acceptAllBtn);
+
+		footer.appendChild(btnWrapper);
+		center.appendChild(footer);
+		modal.appendChild(center);
+
+		return modal;
+	}
+
+	function openModal()
+	{
+		if (!modal)
+		{
+			buildModal();
+		}
+
+		if (!overlay)
+		{
+			overlay = el('div', 'cc-overlay');
+			overlay.addEventListener('click', closeModal);
+			document.body.appendChild(overlay);
+		}
+
+		if (!modal.parentNode)
+		{
+			document.body.appendChild(modal);
+		}
+
+		overlay.classList.remove('cc-hide');
+		window.requestAnimationFrame(function ()
+		{
+			modal.classList.add('cc-modal-open');
+		});
+
+		hideBanner();
+	}
+
+	function closeModal()
+	{
+		if (modal)
+		{
+			modal.classList.remove('cc-modal-open');
+		}
+		if (overlay)
+		{
+			overlay.classList.add('cc-hide');
+		}
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* Choice handling                                                         */
+	/* --------------------------------------------------------------------- */
+
+	function setChoice(choice, categories)
+	{
+		writeConsent(choice, categories);
+		applyState(choice, categories);
+		hideBanner();
+		closeModal();
+		showRevisitButton(); // always allow changing the mind later
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* Public API                                                              */
+	/* --------------------------------------------------------------------- */
+
+	window.e107CookieConsent = {
+		get: function ()
+		{
+			var data = readConsent();
+			return data ? data.choice : null; // 'accepted' | 'declined' | null (no choice yet)
+		},
+		set: setChoice,
+		open: showBanner,   // re-show the banner
+		customize: openModal, // open the preference center directly
+		close: hideBanner
+	};
+
+	function init()
+	{
+		var consent = readConsent();
+
+		if (consent)
+		{
+			applyState(consent.choice, consent.categories);
+			showRevisitButton();
+			if (consent.choice === 'accepted')
+			{
+				releaseDeferredScripts();
+			}
+		}
+		else
+		{
+			document.documentElement.setAttribute('data-cookie-consent', 'pending');
+			initScriptBlocking();
+			showBanner();
+		}
+	}
+
+	if (document.readyState === 'loading')
+	{
+		document.addEventListener('DOMContentLoaded', init);
+	}
+	else
+	{
+		init();
+	}
+
+})(window, document);

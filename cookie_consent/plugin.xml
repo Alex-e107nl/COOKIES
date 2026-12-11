@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<e107Plugin name="Cookie Consent" lan="LAN_PLUGIN_COOKIE_CONSENT_NAME" version="2.1" date="2026-12-10" compatibility="2.3.13" installRequired="true">
+	<author name="Lóna Lore" url="https://github.com/lonalore/cookie_consent"/>
+	<summary lan="LAN_PLUGIN_COOKIE_CONSENT_SUMMARY">GDPR-compliant cookie consent banner — fully local, no external libraries.</summary>
+	<description lan="LAN_PLUGIN_COOKIE_CONSENT_DESCRIPTION">A lightweight, self-contained cookie consent banner for e107 with a CookieYes-style box design and preference center. Bundled vanilla JavaScript and CSS (no CDN, no third-party libraries). Stores the visitor's choice in localStorage so no cookies are set before consent, shows viewable per-category cookie lists, and optionally blocks third-party scripts until consent.</description>
+	<keywords>
+		<word>eu</word>
+		<word>cookie</word>
+		<word>gdpr</word>
+		<word>consent</word>
+	</keywords>
+	<category>tools</category>
+	<copyright>GNU General Public License</copyright>
+	<adminLinks>
+		<link url='admin_config.php' description='LAN_CONFIGURE' icon='images/cookie_consent_32.png' iconSmall='images/cookie_consent_16.png' icon128='images/cookie_consent_128.png' primary='true'>LAN_CONFIGURE</link>
+	</adminLinks>
+	<pluginPrefs>
+		<pref name="title">LAN_COOKIE_CONSENT_FRONT_05</pref>
+		<pref name="message">LAN_COOKIE_CONSENT_FRONT_01</pref>
+		<pref name="accept">LAN_COOKIE_CONSENT_FRONT_02</pref>
+		<pref name="decline">LAN_COOKIE_CONSENT_FRONT_04</pref>
+		<pref name="customize">LAN_COOKIE_CONSENT_FRONT_06</pref>
+		<pref name="modalTitle">LAN_COOKIE_CONSENT_FRONT_09</pref>
+		<pref name="modalMessage">LAN_COOKIE_CONSENT_FRONT_10</pref>
+		<pref name="savePreferences">LAN_COOKIE_CONSENT_FRONT_11</pref>
+		<pref name="revisitTitle">LAN_COOKIE_CONSENT_FRONT_08</pref>
+		<pref name="expiryDays">180</pref>
+		<pref name="blockScripts">0</pref>
+		<pref name="allowedHosts"></pref>
+		<pref name="cookiesNecessary"># One cookie per line:  name | duration | description
+PHPSESSID | session | e107 login/session cookie. Strictly necessary — cannot be disabled.</pref>
+		<pref name="catNecessaryDesc">LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY</pref>
+		<pref name="cookiesFunctional"># One cookie per line:  name | duration | description
+e107_tzOffset | session | Remembers the user's timezone offset setting.</pref>
+		<pref name="catFunctionalDesc">LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL</pref>
+		<pref name="cookiesAnalytics"># One cookie per line:  name | duration | description</pref>
+		<pref name="catAnalyticsDesc">LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS</pref>
+	</pluginPrefs>
+</e107Plugin>
