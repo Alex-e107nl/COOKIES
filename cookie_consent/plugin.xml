@@ -27,6 +27,7 @@
 		<pref name="expiryDays">180</pref>
 		<pref name="blockScripts">0</pref>
 		<pref name="allowedHosts"></pref>
+		<pref name="cssStyle">own</pref>
 		<pref name="cookiesNecessary"># One cookie per line:  name | duration | description
 PHPSESSID | session | e107 login/session cookie. Strictly necessary — cannot be disabled.</pref>
 		<pref name="catNecessaryDesc">LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY</pref>

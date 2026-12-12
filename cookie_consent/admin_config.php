@@ -185,6 +185,20 @@ class cookie_consent_admin_ui extends e_admin_ui
 			'data'  => 'str',
 			'tab'   => 0,
 		),
+		'cssStyle'       => array(
+			'title'      => LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE,
+			'help'       => LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_HELP,
+			'type'       => 'dropdown',
+			'writeParms' => array(
+				'optArray' => array(
+					'own'        => LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_OWN,
+					'bootstrap5' => 'Bootstrap 5.3',
+					'bootstrap3' => 'Bootstrap 3',
+				),
+			),
+			'data'       => 'str',
+			'tab'        => 0,
+		),
 
 		// Tab 1 — Cookie lists (viewable in the preference center)
 		'cookiesNecessary'  => array(
@@ -240,6 +254,12 @@ class cookie_consent_admin_ui extends e_admin_ui
 		$config = e107::getPlugConfig('cookie_consent');
 		$prefs = $config->getPref();
 
+		// Tracks whether this run modified anything, so the seeded/migrated
+		// values can be persisted immediately at the end of init(). Without
+		// that, set()/remove() only live in memory for the duration of one
+		// request and every page load starts from scratch.
+		$changed = false;
+
 		// Seed human-readable defaults for text prefs that are still empty.
 		// (plugin.xml stores LAN_ constant names as placeholders; on a fresh
 		// install the stored value can end up empty, which would show blank
@@ -263,6 +283,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 			if(trim((string) vartrue($prefs[$key], '')) === '')
 			{
 				$config->set($key, $default);
+				$changed = true;
 			}
 		}
 
@@ -288,7 +309,13 @@ class cookie_consent_admin_ui extends e_admin_ui
 
 				if(in_array($stored, $englishSeeds, true))
 				{
-					$config->delete($key);
+					// IMPORTANT: use remove(), NOT delete()! On e_plugin_pref,
+					// delete() removes the ENTIRE plugin prefs row from the
+					// database and destroys the in-memory object (that bug made
+					// all form fields render empty until a refresh). remove()
+					// deletes just this one pref key.
+					$config->remove($key);
+					$changed = true;
 				}
 			}
 		}
@@ -297,6 +324,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		if(!empty($prefs['dismiss']) && empty($prefs['accept']))
 		{
 			$config->set('accept', $prefs['dismiss']);
+			$changed = true;
 		}
 
 		// Migrate old Silktide theme names / remove obsolete prefs (v1.x -> v2.x).
@@ -304,7 +332,9 @@ class cookie_consent_admin_ui extends e_admin_ui
 		{
 			if(isset($prefs[$obsolete]))
 			{
-				$config->delete($obsolete);
+				// remove() for a single key - see note above about delete().
+				$config->remove($obsolete);
+				$changed = true;
 			}
 		}
 
@@ -312,6 +342,13 @@ class cookie_consent_admin_ui extends e_admin_ui
 		if(empty($prefs['expiryDays']))
 		{
 			$config->set('expiryDays', 180);
+			$changed = true;
+		}
+
+		if(!in_array(vartrue($prefs['cssStyle'], ''), array('own', 'bootstrap5', 'bootstrap3'), true))
+		{
+			$config->set('cssStyle', 'own');
+			$changed = true;
 		}
 
 		// Seed default cookie lists once (only if the pref is still empty).
@@ -331,6 +368,20 @@ class cookie_consent_admin_ui extends e_admin_ui
 
 			$config->set('cookiesAnalytics', '# One cookie per line:  name | duration | description');
 			$config->set('catAnalyticsDesc', LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS);
+
+			$changed = true;
+		}
+
+		// Persist immediately (no POST merge, no user-facing messages). Without
+		// this the seeded values would only exist in memory for this one request:
+		// e107 never wrote a plugin_cookie_consent row until an admin explicitly
+		// clicked Save, so every page load started from empty prefs. force=true
+		// because remove() does not flip the internal data_has_changed flag; when
+		// nothing actually differs, persist() detects 'unchanged' and skips the
+		// database write anyway.
+		if($changed)
+		{
+			$config->save(false, true, false);
 		}
 	}
 

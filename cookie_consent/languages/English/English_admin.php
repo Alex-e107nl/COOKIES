@@ -47,6 +47,11 @@ define("LAN_COOKIE_CONSENT_ADMIN_BLOCKSCRIPTS_HELP", "Best-effort blocking: cros
 define("LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS", "Allowed script hosts");
 define("LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS_HELP", "Comma-separated list of domains whose scripts should always load, even before consent (e.g. cdn.example.com). Only relevant when third-party script blocking is enabled.");
 
+// Front-end style selector.
+define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE", "Front-end style");
+define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_HELP", "Choose which CSS styles the banner and preference center on the front of your site. \"Plugin design\" is the bundled CookieYes-style look (default, works everywhere). Bootstrap 5.3 / Bootstrap 3 make the buttons follow your theme's native Bootstrap styling.");
+define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_OWN", "Plugin design (default)");
+
 // Tab: Cookie Lists
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Necessary cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Functional cookies");

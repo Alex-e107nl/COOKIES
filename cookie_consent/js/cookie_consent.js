@@ -309,6 +309,24 @@
 		return i;
 	}
 
+	/* When the admin selects a Bootstrap front-end style, add the real
+	   Bootstrap button classes so the site's own theme can style them. */
+	function applyFrameworkClasses(btn, primary)
+	{
+		var style = settings.style;
+
+		if (style === 'bootstrap5')
+		{
+			btn.classList.add('btn', primary ? 'btn-primary' : 'btn-outline-secondary');
+		}
+		else if (style === 'bootstrap3')
+		{
+			btn.classList.add('btn', primary ? 'btn-primary' : 'btn-default');
+		}
+
+		return btn;
+	}
+
 	/* Privacy policy link (URL from plugin setting or e107 core GDPR prefs). */
 	function buildPolicyLink()
 	{
@@ -373,12 +391,12 @@
 
 		var btnWrap = el('div', 'cc-notice-btn-wrapper');
 
-		var customizeBtn = el('button', 'cc-btn cc-btn-customize', settings.customize || 'Customize');
+		var customizeBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-customize', settings.customize || 'Customize'), false);
 		customizeBtn.type = 'button';
 		customizeBtn.addEventListener('click', openModal);
 		btnWrap.appendChild(customizeBtn);
 
-		var declineBtn = el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline');
+		var declineBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline'), false);
 		declineBtn.type = 'button';
 		declineBtn.addEventListener('click', function ()
 		{
@@ -386,7 +404,7 @@
 		});
 		btnWrap.appendChild(declineBtn);
 
-		var acceptBtn = el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All');
+		var acceptBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All'), true);
 		acceptBtn.type = 'button';
 		acceptBtn.addEventListener('click', function ()
 		{
@@ -674,7 +692,7 @@
 		var footer = el('div', 'cc-footer-wrapper');
 		var btnWrapper = el('div', 'cc-prefrence-btn-wrapper');
 
-		var rejectBtn = el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline');
+		var rejectBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline'), false);
 		rejectBtn.type = 'button';
 		rejectBtn.addEventListener('click', function ()
 		{
@@ -709,7 +727,7 @@
 		});
 		btnWrapper.appendChild(rejectBtn);
 
-		var saveBtn = el('button', 'cc-btn cc-btn-preferences', settings.savePreferences || 'Save My Preferences');
+		var saveBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-preferences', settings.savePreferences || 'Save My Preferences'), true);
 		saveBtn.type = 'button';
 		saveBtn.addEventListener('click', function ()
 		{
@@ -732,7 +750,7 @@
 		});
 		btnWrapper.appendChild(saveBtn);
 
-		var acceptAllBtn = el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All');
+		var acceptAllBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All'), true);
 		acceptAllBtn.type = 'button';
 		acceptAllBtn.addEventListener('click', function ()
 		{

@@ -53,6 +53,17 @@ class cookie_consent_e_header
 		// core GDPR features. When empty, no link is rendered.
 		$privacyLink = trim((string) e107::getPref('gdpr_privacypolicy', ''));
 
+		// Front-end style: the bundled design (default), or native Bootstrap 5.3 /
+		// Bootstrap 3 button styling for sites running those frameworks. The base
+		// stylesheet always loads (layout); a variant file overrides the skin and
+		// the JS adds real Bootstrap classes so the theme can style buttons too.
+		$cssStyle = strtolower(trim((string) vartrue($prefs['cssStyle'], 'own')));
+
+		if(!in_array($cssStyle, array('own', 'bootstrap5', 'bootstrap3'), true))
+		{
+			$cssStyle = 'own';
+		}
+
 		$settings = array(
 			'title'              => deftrue($prefs['title'], LAN_COOKIE_CONSENT_FRONT_05),
 			'message'            => deftrue($prefs['message'], LAN_COOKIE_CONSENT_FRONT_01),
@@ -81,6 +92,7 @@ class cookie_consent_e_header
 			'cookies'            => $cookies,
 			'privacyLink'        => $privacyLink !== '' ? $privacyLink : null,
 			'privacyLinkLabel'   => LAN_COOKIE_CONSENT_FRONT_33,
+			'style'              => $cssStyle,
 			'theme'              => vartrue($prefs['theme'], 'light'),
 			'expiryDays'         => (int) vartrue($prefs['expiryDays'], 180),
 			'blockScripts'       => (int) vartrue($prefs['blockScripts'], 0),
@@ -88,6 +100,16 @@ class cookie_consent_e_header
 		);
 
 		e107::css('cookie_consent', 'css/cookie_consent.css');
+
+		if($cssStyle === 'bootstrap5')
+		{
+			e107::css('cookie_consent', 'css/cookie_consent_bs5.css');
+		}
+		elseif($cssStyle === 'bootstrap3')
+		{
+			e107::css('cookie_consent', 'css/cookie_consent_bs3.css');
+		}
+
 		e107::js('settings', array('cookie_consent' => $settings));
 		e107::js('cookie_consent', 'js/cookie_consent.js');
 	}

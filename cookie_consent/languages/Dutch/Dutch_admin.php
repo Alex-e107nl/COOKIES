@@ -47,6 +47,11 @@ define("LAN_COOKIE_CONSENT_ADMIN_BLOCKSCRIPTS_HELP", "Best-effort blokkering: sc
 define("LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS", "Toegestane script-domeinen");
 define("LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS_HELP", "Komma-gescheiden lijst van domeinen waarvan de scripts altijd mogen laden, ook vóór toestemming (bijv. cdn.voorbeeld.nl). Alleen relevant wanneer blokkering van scripts van derden is ingeschakeld.");
 
+// Front-end style selector.
+define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE", "Stijl front-end");
+define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_HELP", "Kies welke CSS de banner en het voorkeuren-centrum aan de voorkant van je site stijlt. \"Pluginontwerp\" is de meegeleverde CookieYes-achtige look (standaard, overal te gebruiken). Bootstrap 5.3 / Bootstrap 3 zorgen dat de knoppen de native Bootstrap-stijl van je theme volgen.");
+define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_OWN", "Pluginontwerp (standaard)");
+
 // Tab: Cookie Lists
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Noodzakelijke cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Functionele cookies");
