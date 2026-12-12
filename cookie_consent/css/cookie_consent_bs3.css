@@ -31,6 +31,15 @@
 	color: #23527c !important;
 }
 
+/* Toggle switch follows the BS3 brand colour when checked. */
+.cc-switch input[type="checkbox"]:checked {
+	background: #337ab7;
+}
+
+.cc-switch input[type="checkbox"]:focus-visible {
+	outline-color: #66afe9;
+}
+
 /* Cards/modal use Bootstrap 3's radius. */
 .cc-consent-container,
 .cc-modal,

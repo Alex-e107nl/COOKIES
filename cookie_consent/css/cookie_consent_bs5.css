@@ -32,6 +32,15 @@
 	color: var(--bs-primary-emphasis, var(--bs-primary-shade, #0a58ca)) !important;
 }
 
+/* Toggle switch follows the theme primary colour when checked. */
+.cc-switch input[type="checkbox"]:checked {
+	background: var(--bs-primary, #0d6efd);
+}
+
+.cc-switch input[type="checkbox"]:focus-visible {
+	outline-color: var(--bs-primary, #0d6efd);
+}
+
 /* Cards/modal use Bootstrap's border radius. */
 .cc-consent-container,
 .cc-modal,
