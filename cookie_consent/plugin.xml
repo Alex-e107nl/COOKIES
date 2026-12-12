@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <e107Plugin name="Cookie Consent" lan="LAN_PLUGIN_COOKIE_CONSENT_NAME" version="2.1" date="2026-12-10" compatibility="2.3.13" installRequired="true">
-	<author name="Lóna Lore" url="https://github.com/lonalore/cookie_consent"/>
+	<author name="Alex-e107nl" url="https://e107.nl" email="info@e107.nl" />
 	<summary lan="LAN_PLUGIN_COOKIE_CONSENT_SUMMARY">GDPR-compliant cookie consent banner — fully local, no external libraries.</summary>
 	<description lan="LAN_PLUGIN_COOKIE_CONSENT_DESCRIPTION">A lightweight, self-contained cookie consent banner for e107 with a CookieYes-style box design and preference center. Bundled vanilla JavaScript and CSS (no CDN, no third-party libraries). Stores the visitor's choice in localStorage so no cookies are set before consent, shows viewable per-category cookie lists, and optionally blocks third-party scripts until consent.</description>
 	<keywords>
