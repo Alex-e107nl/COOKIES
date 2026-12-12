@@ -52,6 +52,7 @@ versions, servers, and PHP versions currently in use.
 | Expiry days | How long the consent choice is remembered (default 180) before asking again. |
 | Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
 | Allowed script hosts | Comma-separated whitelist for that blocking, e.g. `cdn.example.com`. |
+| Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons are rendered with *only* native Bootstrap classes (`btn btn-primary`, `btn-outline-secondary` / `btn-default`) — the plugin's own skin classes are removed so your theme styles them completely; the variant stylesheet only adds mobile layout and theme-colour accents. |
 
 ### Cookie Lists tab
 
@@ -105,12 +106,31 @@ cookie_consent/
 ├── e_header.php                Loads bundled css/js; builds JS settings incl. privacy link
 ├── admin_config.php            Admin UI: Banner + Cookie Lists tabs, v1.x migration
 ├── js/cookie_consent.js        Vanilla-JS banner, preference center, revisit button
-├── css/cookie_consent.css      CookieYes-style design, theme-proof cc-* classes
+├── css/cookie_consent.css      CookieYes-style design, theme-proof cc-* classes (base + default skin)
+├── css/cookie_consent_bs5.css  Bootstrap 5.3 style variant (button skin overrides)
+├── css/cookie_consent_bs3.css  Bootstrap 3 style variant (button skin overrides)
 ├── images/                     Plugin icons (line-art cookie)
+├── LICENSE                     GNU GPL v3 full text
 └── languages/
     ├── English/                front + admin + global language files
     └── Dutch/                  Volledig vertaald (Nederlands)
 ```
+
+## Changelog
+
+### v2.1 — December 2026
+
+- CookieYes-style "box" banner with preference-center modal, per-category accordions and viewable cookie lists (rebuilt natively, no copied code).
+- **Front-end style selector**: bundled design (default), Bootstrap 5.3 or Bootstrap 3 button styling (`cssStyle` pref + `cookie_consent_bs5.css` / `cookie_consent_bs3.css`).
+- Privacy policy link automatically taken from e107 core's GDPR setting ("URL to the Privacy Policy"), shown in banner and preference center with a translated label.
+- Modal buttons reworked: Accept All flips all toggles ON, Decline flips them OFF; only "Save My Preferences" commits and closes.
+- Complete Dutch translation (front + admin), category descriptions follow the site language.
+- **Admin fix**: obsolete v1.x pref cleanup used `e_pref::delete()`, which on plugin prefs removes the *entire* preferences row from the database — this could empty all form fields until a refresh. Now uses `remove()` per key, and seeded/migrated defaults are persisted immediately instead of living in memory for one request only.
+- Hardened button CSS against theme overrides; new line-art cookie plugin icons.
+
+### v1.x (legacy)
+
+- Wrapper around the Silktide `cookieconsent2` library (CDN or manual install). Superseded by v2.x — settings are migrated automatically on first admin visit.
 
 ## Credits
 
