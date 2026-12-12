@@ -52,7 +52,7 @@ versions, servers, and PHP versions currently in use.
 | Expiry days | How long the consent choice is remembered (default 180) before asking again. |
 | Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
 | Allowed script hosts | Comma-separated whitelist for that blocking, e.g. `cdn.example.com`. |
-| Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons are rendered with *only* native Bootstrap classes (`btn btn-primary`, `btn-outline-secondary` / `btn-default`) — the plugin's own skin classes are removed so your theme styles them completely; the variant stylesheet only adds mobile layout and theme-colour accents. |
+| Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons *and* the privacy-policy link are rendered with no plugin skin classes at all — buttons get only native Bootstrap classes (`btn btn-primary`, `btn-outline-secondary` / `btn-default`), the policy link is left class-less so your theme styles it natively. The variant stylesheet only adds mobile layout, toggle-switch colour and card radii from Bootstrap's CSS variables. |
 
 ### Cookie Lists tab
 
@@ -107,8 +107,8 @@ cookie_consent/
 ├── admin_config.php            Admin UI: Banner + Cookie Lists tabs, v1.x migration
 ├── js/cookie_consent.js        Vanilla-JS banner, preference center, revisit button
 ├── css/cookie_consent.css      CookieYes-style design, theme-proof cc-* classes (base + default skin)
-├── css/cookie_consent_bs5.css  Bootstrap 5.3 style variant (button skin overrides)
-├── css/cookie_consent_bs3.css  Bootstrap 3 style variant (button skin overrides)
+├── css/cookie_consent_bs5.css  Bootstrap 5.3 style variant (mobile layout, switch colour, card radii)
+├── css/cookie_consent_bs3.css  Bootstrap 3 style variant (mobile layout, switch colour, card radii)
 ├── images/                     Plugin icons (line-art cookie)
 ├── LICENSE                     GNU GPL v3 full text
 └── languages/

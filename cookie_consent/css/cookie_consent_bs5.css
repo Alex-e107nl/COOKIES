@@ -4,9 +4,11 @@
  * the JS renders the buttons with ONLY native Bootstrap classes
  * (.btn .btn-primary / .btn-outline-secondary) - no cc-btn* skin classes -
  * so your theme's Bootstrap 5.3 build styles them completely on its own.
- * This file only adds what Bootstrap cannot know about: the mobile button
- * layout (via the styling-free data-cc-action hook), the privacy link colour
- * and card radii from Bootstrap's CSS variables.
+ * The privacy policy link is likewise rendered class-less so the theme styles
+ * it natively. This file only adds what Bootstrap cannot know about: the
+ * mobile button layout (via the styling-free data-cc-action hook), banner
+ * spacing for the class-less privacy link, toggle-switch colour and card
+ * radii from Bootstrap's CSS variables.
  */
 
 /* Mobile layout mirror of the base stylesheet (breakpoint = BS default). */
@@ -22,14 +24,11 @@
 	.cc-notice-btn-wrapper [data-cc-action="decline"]     { order: 3; }
 }
 
-/* Privacy link follows the theme primary colour. */
-.cc-policy-link {
-	color: var(--bs-primary, #0d6efd) !important;
-}
-
-.cc-policy-link:hover,
-.cc-policy-link:focus {
-	color: var(--bs-primary-emphasis, var(--bs-primary-shade, #0a58ca)) !important;
+/* The privacy link is rendered class-less in Bootstrap modes so the theme
+   styles it natively - this only restores its spacing in the banner. */
+.cc-notice-group > a {
+	display: inline-block;
+	margin-top: 8px;
 }
 
 /* Toggle switch follows the theme primary colour when checked. */

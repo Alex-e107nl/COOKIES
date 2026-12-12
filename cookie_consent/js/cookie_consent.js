@@ -348,7 +348,13 @@
 	function buildPolicyLink()
 	{
 		var a = document.createElement('a');
-		a.className = 'cc-policy-link';
+		// Bootstrap modes: leave the link class-less so the theme styles it
+		// natively (no cc-* skin classes in the markup). Only the plugin's own
+		// design uses cc-policy-link; the variant CSS restores its spacing.
+		if (settings.style !== 'bootstrap5' && settings.style !== 'bootstrap3')
+		{
+			a.className = 'cc-policy-link';
+		}
 		a.href = settings.privacyLink;
 		a.textContent = settings.privacyLinkLabel || 'Privacy Policy';
 		a.target = '_blank';
