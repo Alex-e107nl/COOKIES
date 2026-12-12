@@ -1,57 +1,28 @@
 /*!
  * e107 Cookie Consent v2.1 - Bootstrap 5.3 front-end style variant.
- * Loaded AFTER cookie_consent.css (base layout + default skin). These rules
- * override the bundled button skin with native Bootstrap 5.3 styling, using
- * CSS variables so a themed Bootstrap build (custom --bs-primary etc.) is
- * picked up automatically. The JS also adds real .btn/.btn-primary/
- * .btn-outline-secondary classes when this style is selected.
+ * Loaded AFTER cookie_consent.css (base layout). When this style is selected
+ * the JS renders the buttons with ONLY native Bootstrap classes
+ * (.btn .btn-primary / .btn-outline-secondary) - no cc-btn* skin classes -
+ * so your theme's Bootstrap 5.3 build styles them completely on its own.
+ * This file only adds what Bootstrap cannot know about: the mobile button
+ * layout (via the styling-free data-cc-action hook), the privacy link colour
+ * and card radii from Bootstrap's CSS variables.
  */
 
-/* Buttons: Bootstrap 5.3 native metrics */
-.cc-btn {
-	font-size: 1rem !important;
-	line-height: 1.5 !important;
-	padding: 0.375rem 0.75rem !important;
-	border-radius: var(--bs-border-radius, 0.375rem) !important;
-	font-weight: 400 !important;
+/* Mobile layout mirror of the base stylesheet (breakpoint = BS default). */
+@media (max-width: 576px) {
+	.cc-notice-btn-wrapper .btn,
+	.cc-prefrence-btn-wrapper .btn {
+		width: 100%;
+	}
+
+	/* Banner: Accept first on small screens, then Customize, then Decline. */
+	.cc-notice-btn-wrapper [data-cc-action="accept"]      { order: 1; }
+	.cc-notice-btn-wrapper [data-cc-action="customize"]   { order: 2; }
+	.cc-notice-btn-wrapper [data-cc-action="decline"]     { order: 3; }
 }
 
-/* Primary actions (Accept All / Save My Preferences) */
-.cc-btn-accept,
-.cc-btn-preferences {
-	background-color: var(--bs-primary, #0d6efd) !important;
-	border: 1px solid var(--bs-primary, #0d6efd) !important;
-	color: #fff !important;
-}
-
-.cc-btn-accept:hover,
-.cc-btn-preferences:hover {
-	background-color: var(--bs-primary-hover, var(--bs-primary-shade, #0b5ed7)) !important;
-	border-color: var(--bs-primary-hover, var(--bs-primary-shade, #0b5ed7)) !important;
-	opacity: 1 !important;
-}
-
-/* Secondary actions (Customize / Decline) */
-.cc-btn-customize,
-.cc-btn-reject {
-	background-color: transparent !important;
-	border: 1px solid var(--bs-secondary, #6c757d) !important;
-	color: var(--bs-secondary, #6c757d) !important;
-}
-
-.cc-btn-customize:hover,
-.cc-btn-reject:hover {
-	background-color: var(--bs-secondary-bg-subtle, #f8f9fa) !important;
-	opacity: 1 !important;
-}
-
-/* Focus ring like Bootstrap */
-.cc-btn:focus-visible {
-	outline: 0 !important;
-	box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
-}
-
-/* Privacy link follows the theme primary */
+/* Privacy link follows the theme primary colour. */
 .cc-policy-link {
 	color: var(--bs-primary, #0d6efd) !important;
 }
@@ -61,7 +32,7 @@
 	color: var(--bs-primary-emphasis, var(--bs-primary-shade, #0a58ca)) !important;
 }
 
-/* Cards/modal use Bootstrap's border radius */
+/* Cards/modal use Bootstrap's border radius. */
 .cc-consent-container,
 .cc-modal,
 .cc-preference-center {

@@ -52,7 +52,7 @@ versions, servers, and PHP versions currently in use.
 | Expiry days | How long the consent choice is remembered (default 180) before asking again. |
 | Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
 | Allowed script hosts | Comma-separated whitelist for that blocking, e.g. `cdn.example.com`. |
-| Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. The Bootstrap options restyle the buttons natively (using your theme's CSS variables/colours) and add real `.btn` classes so the theme can take over completely. |
+| Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons are rendered with *only* native Bootstrap classes (`btn btn-primary`, `btn-outline-secondary` / `btn-default`) — the plugin's own skin classes are removed so your theme styles them completely; the variant stylesheet only adds mobile layout and theme-colour accents. |
 
 ### Cookie Lists tab
 

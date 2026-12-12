@@ -1,57 +1,27 @@
 /*!
  * e107 Cookie Consent v2.1 - Bootstrap 3 front-end style variant.
- * Loaded AFTER cookie_consent.css (base layout + default skin). These rules
- * override the bundled button skin with native Bootstrap 3 styling. The JS
- * also adds real .btn/.btn-primary/.btn-default classes when this style is
- * selected, so a themed Bootstrap 3 build can take over completely.
+ * Loaded AFTER cookie_consent.css (base layout). When this style is selected
+ * the JS renders the buttons with ONLY native Bootstrap classes
+ * (.btn .btn-primary / .btn-default) - no cc-btn* skin classes - so your
+ * theme's Bootstrap 3 build styles them completely on its own. This file only
+ * adds what Bootstrap cannot know about: the mobile button layout (via the
+ * styling-free data-cc-action hook), the privacy link colour and card radii.
  */
 
-/* Buttons: Bootstrap 3 native metrics */
-.cc-btn {
-	font-size: 14px !important;
-	line-height: 1.42857143 !important;
-	padding: 6px 12px !important;
-	border-radius: 4px !important;
-	font-weight: 400 !important;
+/* Mobile layout mirror of the base stylesheet (breakpoint = BS default). */
+@media (max-width: 576px) {
+	.cc-notice-btn-wrapper .btn,
+	.cc-prefrence-btn-wrapper .btn {
+		width: 100%;
+	}
+
+	/* Banner: Accept first on small screens, then Customize, then Decline. */
+	.cc-notice-btn-wrapper [data-cc-action="accept"]      { order: 1; }
+	.cc-notice-btn-wrapper [data-cc-action="customize"]   { order: 2; }
+	.cc-notice-btn-wrapper [data-cc-action="decline"]     { order: 3; }
 }
 
-/* Primary actions (Accept All / Save My Preferences) - .btn-primary */
-.cc-btn-accept,
-.cc-btn-preferences {
-	background-color: #337ab7 !important;
-	border: 1px solid #2e6da4 !important;
-	color: #fff !important;
-}
-
-.cc-btn-accept:hover,
-.cc-btn-preferences:hover {
-	background-color: #286090 !important;
-	border-color: #204d74 !important;
-	opacity: 1 !important;
-}
-
-/* Secondary actions (Customize / Decline) - .btn-default */
-.cc-btn-customize,
-.cc-btn-reject {
-	background-color: #fff !important;
-	border: 1px solid #ccc !important;
-	color: #333 !important;
-}
-
-.cc-btn-customize:hover,
-.cc-btn-reject:hover {
-	background-color: #e6e6e6 !important;
-	border-color: #adadad !important;
-	opacity: 1 !important;
-}
-
-/* Focus like Bootstrap 3 */
-.cc-btn:focus-visible {
-	outline: 5px auto -webkit-focus-ring-color !important;
-	outline-offset: -2px !important;
-}
-
-/* Privacy link follows the BS3 brand colour */
+/* Privacy link follows the BS3 brand colour. */
 .cc-policy-link {
 	color: #337ab7 !important;
 }
@@ -61,7 +31,7 @@
 	color: #23527c !important;
 }
 
-/* Cards/modal use Bootstrap 3's radius */
+/* Cards/modal use Bootstrap 3's radius. */
 .cc-consent-container,
 .cc-modal,
 .cc-preference-center {

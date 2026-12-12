@@ -309,19 +309,36 @@
 		return i;
 	}
 
-	/* When the admin selects a Bootstrap front-end style, add the real
-	   Bootstrap button classes so the site's own theme can style them. */
-	function applyFrameworkClasses(btn, primary)
+	/* When the admin selects a Bootstrap front-end style, the buttons use
+	   ONLY native Bootstrap classes (the plugin's cc-btn* skin classes are
+	   removed) so the site's own theme styles them unmodified. A small
+	   data-cc-action attribute keeps a styling-free hook for the variant
+	   stylesheets to reproduce the mobile button layout. */
+	function applyFrameworkClasses(btn, primary, action)
 	{
 		var style = settings.style;
 
-		if (style === 'bootstrap5')
+		if (action)
 		{
-			btn.classList.add('btn', primary ? 'btn-primary' : 'btn-outline-secondary');
+			btn.setAttribute('data-cc-action', action);
 		}
-		else if (style === 'bootstrap3')
+
+		if (style === 'bootstrap5' || style === 'bootstrap3')
 		{
-			btn.classList.add('btn', primary ? 'btn-primary' : 'btn-default');
+			// Drop every plugin skin class (cc-btn, cc-btn-accept, ...).
+			btn.className = btn.className.split(/\s+/).filter(function (c)
+			{
+				return c.indexOf('cc-btn') !== 0;
+			}).join(' ');
+
+			if (style === 'bootstrap5')
+			{
+				btn.classList.add('btn', primary ? 'btn-primary' : 'btn-outline-secondary');
+			}
+			else
+			{
+				btn.classList.add('btn', primary ? 'btn-primary' : 'btn-default');
+			}
 		}
 
 		return btn;
@@ -391,12 +408,12 @@
 
 		var btnWrap = el('div', 'cc-notice-btn-wrapper');
 
-		var customizeBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-customize', settings.customize || 'Customize'), false);
+		var customizeBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-customize', settings.customize || 'Customize'), false, 'customize');
 		customizeBtn.type = 'button';
 		customizeBtn.addEventListener('click', openModal);
 		btnWrap.appendChild(customizeBtn);
 
-		var declineBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline'), false);
+		var declineBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline'), false, 'decline');
 		declineBtn.type = 'button';
 		declineBtn.addEventListener('click', function ()
 		{
@@ -404,7 +421,7 @@
 		});
 		btnWrap.appendChild(declineBtn);
 
-		var acceptBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All'), true);
+		var acceptBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All'), true, 'accept');
 		acceptBtn.type = 'button';
 		acceptBtn.addEventListener('click', function ()
 		{
@@ -692,7 +709,7 @@
 		var footer = el('div', 'cc-footer-wrapper');
 		var btnWrapper = el('div', 'cc-prefrence-btn-wrapper');
 
-		var rejectBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline'), false);
+		var rejectBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-reject', settings.decline || 'Decline'), false, 'decline');
 		rejectBtn.type = 'button';
 		rejectBtn.addEventListener('click', function ()
 		{
@@ -727,7 +744,7 @@
 		});
 		btnWrapper.appendChild(rejectBtn);
 
-		var saveBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-preferences', settings.savePreferences || 'Save My Preferences'), true);
+		var saveBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-preferences', settings.savePreferences || 'Save My Preferences'), true, 'save');
 		saveBtn.type = 'button';
 		saveBtn.addEventListener('click', function ()
 		{
@@ -750,7 +767,7 @@
 		});
 		btnWrapper.appendChild(saveBtn);
 
-		var acceptAllBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All'), true);
+		var acceptAllBtn = applyFrameworkClasses(el('button', 'cc-btn cc-btn-accept', settings.accept || 'Accept All'), true, 'accept');
 		acceptAllBtn.type = 'button';
 		acceptAllBtn.addEventListener('click', function ()
 		{
