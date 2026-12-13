@@ -5,7 +5,7 @@
  * Language file for "cookie_consent" plugin.
  */
 
-define("LAN_COOKIE_CONSENT_FRONT_01", "We gebruiken cookies om de browse-ervaring te verbeteren en het verkeer te analyseren. Door op \"Alles accepteren\" te klikken, gaat u akkoord met het gebruik van cookies.");
+define("LAN_COOKIE_CONSENT_FRONT_01", "We gebruiken cookies om de browse-ervaring te verbeteren en het verkeer te analyseren. Door op \"Alles accepteren\" te klikken, ga je akkoord met het gebruik van cookies.");
 define("LAN_COOKIE_CONSENT_FRONT_02", "Alles accepteren");
 define("LAN_COOKIE_CONSENT_FRONT_04", "Weigeren");
 define("LAN_COOKIE_CONSENT_FRONT_05", "Wij respecteren je privacy");
