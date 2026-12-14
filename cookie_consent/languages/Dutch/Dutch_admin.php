@@ -63,7 +63,7 @@ define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY", "Noodzakelijk — categorie
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_FUNCTIONAL", "Functioneel — categoriebeschrijving");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_ANALYTICS", "Analytisch — categoriebeschrijving");
 
-define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP", "Korte uitleg over deze cookiecategorie, getoond in het voorkeurenencentrum.");
+define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP", "Korte uitleg over deze cookiecategorie, getoond in het voorkeurenencentrum. Laat leeg om de vertaalde standaardbeschrijving uit het taalbestand te gebruiken.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY", "Noodzakelijke cookies zijn vereist om de basisfuncties van deze site mogelijk te maken, zoals het veilig inloggen of het aanpassen van je cookiekeuzes. Deze cookies slaan geen persoonlijk identificeerbare gegevens op.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL", "Functionele cookies helpen bepaalde functies uit te voeren, zoals het delen van inhoud van de website op socialmediaplatforms, het verzamelen van feedback en andere functies van derden.");

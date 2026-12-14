@@ -18,10 +18,6 @@ e107::lan('cookie_consent', true, true);
 // Front-end strings are needed too (for seeding default pref values below).
 e107::lan('cookie_consent', false, true);
 
-// English front-end strings are needed to detect (and remove) old auto-seeded
-// English category descriptions on sites running another language.
-e107::lan('cookie_consent', 'English', true);
-
 
 /**
  * Class cookie_consent_admin.
@@ -287,27 +283,45 @@ class cookie_consent_admin_ui extends e_admin_ui
 			}
 		}
 
-		// Category descriptions: do NOT seed English text into the database.
+		// Category descriptions: do NOT auto-seed any text into the database.
 		// Empty values are intentional — e_header.php falls back to the
 		// translated language strings (LAN_COOKIE_CONSENT_FRONT_30/31/32),
 		// so the descriptions follow the site language automatically.
-		// If an admin previously got English defaults seeded, clear them so
-		// the translation fallback kicks in again.
+		// If an earlier version auto-seeded a description (in any of our
+		// languages), remove that exact text so the fallback kicks in.
+
+		// Every auto-seeded category description this plugin has ever written,
+		// read straight from our English + Dutch admin language files. LAN
+		// constants can't be used here: they only hold the CURRENT site
+		// language's text, so seeds written by another language would never
+		// match. NOTE: do not change the DEFAULT_DESC texts in those lan
+		// files - they are frozen migration data. Exact matches only; text an
+		// admin wrote themselves is never touched.
+		$knownSeeds = array();
+		foreach(array('English', 'Dutch') as $lang)
+		{
+			$lanFile = __DIR__ . '/languages/' . $lang . '/' . $lang . '_admin.php';
+			if(is_file($lanFile))
+			{
+				$lanSrc = (string) file_get_contents($lanFile);
+				if(preg_match_all('/define\(\s*"LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_\w+"\s*,\s*"(.*?)"\s*\)\s*;/', $lanSrc, $matches))
+				{
+					foreach($matches[1] as $seed)
+					{
+						$knownSeeds[] = trim($seed);
+					}
+				}
+			}
+		}
+
 		foreach(array('catNecessaryDesc', 'catFunctionalDesc', 'catAnalyticsDesc') as $key)
 		{
 			if(isset($prefs[$key]) && trim((string) $prefs[$key]) !== '')
 			{
 				$stored = trim((string) $prefs[$key]);
 
-				// Detect the old English auto-seed (matches any of the seeded
-				// default descriptions) and remove it so translations apply.
-				$englishSeeds = array(
-					LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY,
-					LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL,
-					LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS,
-				);
-
-				if(in_array($stored, $englishSeeds, true))
+				// Exact match against the auto-seeded defaults collected above.
+				if(in_array($stored, $knownSeeds, true))
 				{
 					// IMPORTANT: use remove(), NOT delete()! On e_plugin_pref,
 					// delete() removes the ENTIRE plugin prefs row from the
@@ -358,16 +372,16 @@ class cookie_consent_admin_ui extends e_admin_ui
 				'# One cookie per line:  name | duration | description',
 				'PHPSESSID | session | e107 login/session cookie. Strictly necessary — cannot be disabled.',
 			)));
-			$config->set('catNecessaryDesc', LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY);
+
 
 			$config->set('cookiesFunctional', implode("\n", array(
 				'# One cookie per line:  name | duration | description',
 				'e107_tzOffset | session | Remembers the user\'s timezone offset setting.',
 			)));
-			$config->set('catFunctionalDesc', LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL);
+
 
 			$config->set('cookiesAnalytics', '# One cookie per line:  name | duration | description');
-			$config->set('catAnalyticsDesc', LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS);
+
 
 			$changed = true;
 		}

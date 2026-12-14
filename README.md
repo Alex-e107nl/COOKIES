@@ -1,6 +1,6 @@
 # Cookie Consent — e107 plugin v2.1
 
-A GDPR/AVG-compliant cookie consent banner for [e107 CMS](https://e107.org) **2.3.13+** — fully local, no external libraries, no CDN, no jQuery. Everything ships inside the plugin folder.
+A GDPR/AVG-compliant cookie consent banner for [e107 CMS](https://e107.org) **2.3.13+** (verified against v2.3.14) — fully local, no external libraries, no CDN, no jQuery. Everything ships inside the plugin folder.
 
 ## Warning / Disclaimer
 
@@ -27,7 +27,7 @@ versions, servers, and PHP versions currently in use.
 
 ## Requirements
 
-- [e107 CMS](https://e107.org) **2.3.13+**
+- [e107 CMS](https://e107.org) **2.3.13+** (verified against v2.3.14)
 - PHP 7.4+ / 8.x
 
 ## Installation
@@ -127,6 +127,8 @@ cookie_consent/
 - Complete Dutch translation (front + admin), category descriptions follow the site language.
 - **Admin fix**: obsolete v1.x pref cleanup used `e_pref::delete()`, which on plugin prefs removes the *entire* preferences row from the database — this could empty all form fields until a refresh. Now uses `remove()` per key, and seeded/migrated defaults are persisted immediately instead of living in memory for one request only.
 - Hardened button CSS against theme overrides; new line-art cookie plugin icons.
+- **e107 v2.3.14 compatibility audit**: every core API used was verified against the v2.3.14 release source — prefs `remove()`/`save()`, `e107::lan()/css()/js()`, admin-UI dropdowns and tabs, `getperms()`. Language files use plain `define()` only; no newer-style APIs (e.g. `createQueryBuilder()`) are used anywhere in the plugin.
+- Category descriptions are no longer auto-seeded into the database: they stay empty so the translated language fallback applies and follows the site language. Old auto-seeds — English *and* Dutch — are detected via the frozen default texts in the bundled lan files (language-independent, replaces a no-op English lan load) and cleaned up on the next admin visit. The category-description help text now mentions this.
 
 ### v1.x (legacy)
 
