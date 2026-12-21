@@ -7,8 +7,8 @@
  * The privacy policy link is likewise rendered class-less so the theme styles
  * it natively. This file only adds what Bootstrap cannot know about: the
  * mobile button layout (via the styling-free data-cc-action hook), banner
- * spacing for the class-less privacy link, toggle-switch colour and card
- * radii from Bootstrap's CSS variables.
+ * spacing for the class-less privacy link, toggle-switch and revisit-button
+ * colours and card radii from Bootstrap's CSS variables.
  */
 
 /* Mobile layout mirror of the base stylesheet (breakpoint = BS default). */
@@ -38,6 +38,18 @@
 
 .cc-switch input[type="checkbox"]:focus-visible {
 	outline-color: var(--bs-primary, #0d6efd);
+}
+
+/* Floating "Cookie Settings" revisit button: flat theme primary colour
+   instead of the plugin's navy gradient. Bootstrap has no native class for
+   this floating button, so it is skinned here with theme variables; the
+   hover darkens via filter, which works with ANY primary colour. */
+.cc-revisit-wrapper {
+	background: var(--bs-primary, #0d6efd);
+}
+
+.cc-revisit-wrapper:hover {
+	filter: brightness(0.92);
 }
 
 /* Cards/modal use Bootstrap's border radius. */
