@@ -99,6 +99,8 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'title'          => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_TITLE,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_TITLE_HELP,
+			// Placeholder only - shown greyed-out when the field is empty, never saved.
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_05),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -106,6 +108,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'message'        => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_MESSAGE,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_MESSAGE_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_01),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -113,6 +116,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'accept'         => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_ACCEPT,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_ACCEPT_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_02),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -120,6 +124,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'decline'        => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_DECLINE,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_DECLINE_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_04),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -127,6 +132,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'customize'      => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_CUSTOMIZE,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_CUSTOMIZE_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_06),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -134,6 +140,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'modalTitle'     => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_MODALTITLE,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_MODALTITLE_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_09),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -141,6 +148,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'modalMessage'   => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_MODALMESSAGE,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_MODALMESSAGE_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_10),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -148,6 +156,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'savePreferences' => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_SAVEPREFS,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_SAVEPREFS_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_11),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -155,6 +164,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'revisitTitle'   => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_REVISIT,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_REVISIT_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_08),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 0,
@@ -207,6 +217,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'catNecessaryDesc'  => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_30),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 1,
@@ -221,6 +232,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'catFunctionalDesc' => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_FUNCTIONAL,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_31),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 1,
@@ -235,6 +247,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'catAnalyticsDesc'  => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_ANALYTICS,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_32),
 			'type'  => 'text',
 			'data'  => 'str',
 			'tab'   => 1,
@@ -256,29 +269,58 @@ class cookie_consent_admin_ui extends e_admin_ui
 		// request and every page load starts from scratch.
 		$changed = false;
 
-		// Seed human-readable defaults for text prefs that are still empty.
-		// (plugin.xml stores LAN_ constant names as placeholders; on a fresh
-		// install the stored value can end up empty, which would show blank
-		// fields in this form even though the front-end falls back to the
-		// language strings. Writing the resolved text here keeps admin and
-		// front-end consistent.)
-		$textDefaults = array(
-			'title'           => LAN_COOKIE_CONSENT_FRONT_05,
-			'message'         => LAN_COOKIE_CONSENT_FRONT_01,
-			'accept'          => LAN_COOKIE_CONSENT_FRONT_02,
-			'decline'         => LAN_COOKIE_CONSENT_FRONT_04,
-			'customize'       => LAN_COOKIE_CONSENT_FRONT_06,
-			'modalTitle'      => LAN_COOKIE_CONSENT_FRONT_09,
-			'modalMessage'    => LAN_COOKIE_CONSENT_FRONT_10,
-			'savePreferences' => LAN_COOKIE_CONSENT_FRONT_11,
-			'revisitTitle'    => LAN_COOKIE_CONSENT_FRONT_08,
-		);
-
-		foreach($textDefaults as $key => $default)
+		// Text prefs must NEVER hold resolved language text: an empty pref
+		// means "use the default in the site language" - e_header.php falls
+		// back to the LAN strings, so the banner follows every language
+		// switch. Text an admin typed themselves is kept and shown as typed.
+		// Seeding resolved text (as older versions did) pins the banner to
+		// one language, so that behaviour is migrated away below.
+		//
+		// Values removed here (on the next admin visit after an upgrade):
+		//  - literal LAN constant names from the old plugin.xml install
+		//    defaults, and
+		//  - exact matches of a default text in one of our languages. e107
+		//    stores pref values HTML-encoded (e_parse::toDB()), so both
+		//    sides are html_entity_decode()d before comparing. Admin-written
+		//    custom text never matches and is never touched.
+		$knownTexts = array();
+		foreach(array('English', 'Dutch') as $lang)
 		{
-			if(trim((string) vartrue($prefs[$key], '')) === '')
+			$lanFile = __DIR__ . '/languages/' . $lang . '/' . $lang . '_front.php';
+			if(is_file($lanFile))
 			{
-				$config->set($key, $default);
+				$lanSrc = (string) file_get_contents($lanFile);
+				// Captures the define() string incl. backslash escapes (FRONT_01
+				// contains \" sequences), then unescapes them.
+				if(preg_match_all('/define\(\s*"LAN_COOKIE_CONSENT_FRONT_\d+"\s*,\s*"((?:\\\\.|[^"\\\\])*)"\s*\)\s*;/', $lanSrc, $matches))
+				{
+					foreach($matches[1] as $txt)
+					{
+						$txt = trim(html_entity_decode(stripcslashes($txt), ENT_QUOTES, 'UTF-8'));
+						if($txt !== '')
+						{
+							$knownTexts[$txt] = true;
+						}
+					}
+				}
+			}
+		}
+
+		foreach(array('title', 'message', 'accept', 'decline', 'customize', 'modalTitle', 'modalMessage', 'savePreferences', 'revisitTitle') as $key)
+		{
+			if(!isset($prefs[$key]))
+			{
+				continue;
+			}
+			$storedText = trim((string) $prefs[$key]);
+			if($storedText === '')
+			{
+				continue; // empty = site-language default, nothing to do
+			}
+			if(preg_match('/^LAN_COOKIE_CONSENT_[A-Z0-9_]+$/', $storedText)
+				|| isset($knownTexts[html_entity_decode($storedText, ENT_QUOTES, 'UTF-8')]))
+			{
+				$config->remove($key);
 				$changed = true;
 			}
 		}
@@ -308,7 +350,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 				{
 					foreach($matches[1] as $seed)
 					{
-						$knownSeeds[] = trim($seed);
+						$knownSeeds[] = trim(html_entity_decode($seed, ENT_QUOTES, 'UTF-8'));
 					}
 				}
 			}
@@ -320,8 +362,10 @@ class cookie_consent_admin_ui extends e_admin_ui
 			{
 				$stored = trim((string) $prefs[$key]);
 
-				// Exact match against the auto-seeded defaults collected above.
-				if(in_array($stored, $knownSeeds, true))
+				// Exact match against the auto-seeded defaults collected above,
+				// or a literal LAN constant name from the plugin.xml install
+				// defaults - both are removed so the translated fallback applies.
+				if(in_array(html_entity_decode($stored, ENT_QUOTES, 'UTF-8'), $knownSeeds, true) || preg_match('/^LAN_COOKIE_CONSENT_[A-Z0-9_]+$/', $stored))
 				{
 					// IMPORTANT: use remove(), NOT delete()! On e_plugin_pref,
 					// delete() removes the ENTIRE plugin prefs row from the

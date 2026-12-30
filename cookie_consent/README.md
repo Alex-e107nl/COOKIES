@@ -1,4 +1,4 @@
-# Cookie Consent — e107 plugin v2.1
+# Cookie Consent — e107 plugin v2.2
 
 A GDPR/AVG-compliant cookie consent banner for [e107 CMS](https://e107.org) **2.3.13+** (verified against v2.3.14) — fully local, no external libraries, no CDN, no jQuery. Everything ships inside the plugin folder.
 
@@ -53,6 +53,8 @@ versions, servers, and PHP versions currently in use.
 | Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
 | Allowed script hosts | Comma-separated whitelist for that blocking, e.g. `cdn.example.com`. |
 | Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons *and* the privacy-policy link are rendered with no plugin skin classes at all — buttons get only native Bootstrap classes (`btn btn-primary`, `btn-outline-secondary` / `btn-default`), the policy link is left class-less so your theme styles it natively. The variant stylesheet only adds mobile layout, toggle-switch and floating revisit-button colour (theme primary) and card radii from Bootstrap's CSS variables. |
+
+> **Note on language:** leaving a text field **empty** makes the banner use the translated default in the site language — it then follows every language switch. Empty admin fields show that default as a greyed-out **placeholder** (in the current site language) as a hint; the placeholder is never saved. Text you type in the admin always wins over the default and stays as typed, even after a language switch; clear the field again to return to the language-following default.
 
 ### Cookie Lists tab
 
@@ -129,6 +131,12 @@ cookie_consent/
 - Hardened button CSS against theme overrides; new line-art cookie plugin icons.
 - **e107 v2.3.14 compatibility audit**: every core API used was verified against the v2.3.14 release source — prefs `remove()`/`save()`, `e107::lan()/css()/js()`, admin-UI dropdowns and tabs, `getperms()`. Language files use plain `define()` only; no newer-style APIs (e.g. `createQueryBuilder()`) are used anywhere in the plugin.
 - Category descriptions are no longer auto-seeded into the database: they stay empty so the translated language fallback applies and follows the site language. Old auto-seeds — English *and* Dutch — are detected via the frozen default texts in the bundled lan files (language-independent, replaces a no-op English lan load) and cleaned up on the next admin visit. The category-description help text now mentions this.
+
+### v2.2 — December 2026
+
+- **Front-end text bugfix (reported by a tester)**: all front-end strings are now read with `vartrue()` instead of `deftrue()`. e107's `deftrue()` resolves *constant names*, not values, so custom texts typed in the admin were silently ignored and the language defaults were always shown. Now: the admin's own text is shown, and an empty field falls back to the translated default in the site language.
+- **Admin placeholders for empty text fields**: the nine banner-text fields and the three category descriptions now show their translated default line as a greyed-out HTML `placeholder` (via `writeParms.placeholder`, current site language) when the field is empty. Placeholders are display-only — untouched fields still save empty, so language-following is preserved; typed text is stored as the field value and used on the front end.
+- **plugin.xml install defaults fixed + language-following restored**: text and category-description prefs previously shipped as literal `LAN_COOKIE_CONSENT_*` placeholder names, and older versions also seeded resolved default texts into them — both pinned the banner to one language (and showed placeholder names in the admin). Prefs now install empty and are never auto-seeded: an empty field always shows the translated default in the current site language. On existing installs, placeholder names and previously seeded default texts are removed automatically on the next admin visit (encoding-aware exact matching against the bundled language files; admin-written custom text is never touched).
 
 ### v1.x (legacy)
 
