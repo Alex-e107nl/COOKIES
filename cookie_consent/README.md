@@ -113,7 +113,8 @@ cookie_consent/
 ├── LICENSE                     GNU GPL v3 full text
 └── languages/
     ├── English/                front + admin + global language files
-    └── Dutch/                  Volledig vertaald (Nederlands)
+    ├── Dutch/                  Volledig vertaald (Nederlands)
+    └── Slovak/                 Slovak translation
 ```
 
 ## Changelog

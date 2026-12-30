@@ -52,6 +52,7 @@ class cookie_consent_e_header
 		// so a single core setting drives both this plugin link and any other
 		// core GDPR features. When empty, no link is rendered.
 		$privacyLink = trim((string) e107::getPref('gdpr_privacypolicy', ''));
+		$privacyLink = e107::getParser()->replaceConstants($privacyLink, 'full');
 
 		// Front-end style: the bundled design (default), or native Bootstrap 5.3 /
 		// Bootstrap 3 button styling for sites running those frameworks. The base
