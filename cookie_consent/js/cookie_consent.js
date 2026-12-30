@@ -451,7 +451,7 @@
 
 	function showBanner()
 	{
-		if (banner && banner.parentNode)
+		if (banner && banner.parentNode && banner.classList.contains('cc-visible'))
 		{
 			return;
 		}
@@ -520,8 +520,7 @@
 
 			// Cookie outline with the classic "bite" on the top right.
 			var body = document.createElementNS(svgNS, 'path');
-			body.setAttribute('d', 'M27.5 15.6a11.5 11.5 0 1 0-11.1 14.4c1.6 0 3.1-.3 4.5-.9');
-			body.setAttribute('d', 'M22.8 4.9c-1 .6-1.6 1.7-1.6 2.9 0 1.9 1.5 3.4 3.4 3.4 1.2 0 2.3-.6 2.9-1.6');
+			body.setAttribute('d', 'M17.5 4.1A12 12 0 1 0 27.9 14.5a4.6 4.6 0 0 1-5.4-5 4.6 4.6 0 0 1-5-5.4z');
 			svg.appendChild(body);
 
 			// Chocolate chips as small filled dots.
@@ -590,6 +589,13 @@
 		refreshSettings(); // settings may have arrived after script load
 		modal = el('div', 'cc-modal');
 		modal.setAttribute('tabindex', '0');
+		modal.addEventListener('keydown', function (event)
+		{
+			if (event.key === 'Escape')
+			{
+				dismissModal();
+			}
+		});
 
 		var center = el('div', 'cc-preference-center');
 
@@ -604,7 +610,7 @@
 		closeBtn.type = 'button';
 		closeBtn.setAttribute('aria-label', settings.closeLabel || 'Close');
 		closeBtn.appendChild(closeIcon());
-		closeBtn.addEventListener('click', closeModal);
+		closeBtn.addEventListener('click', dismissModal);
 		header.appendChild(closeBtn);
 
 		center.appendChild(header);
@@ -827,7 +833,7 @@
 		if (!overlay)
 		{
 			overlay = el('div', 'cc-overlay');
-			overlay.addEventListener('click', closeModal);
+			overlay.addEventListener('click', dismissModal);
 			document.body.appendChild(overlay);
 		}
 
@@ -836,10 +842,20 @@
 			document.body.appendChild(modal);
 		}
 
+		// The stored choice may have changed since the modal was built.
+		CATEGORIES.forEach(function (category)
+		{
+			if (!category.necessary)
+			{
+				document.getElementById('ccSwitch' + category.slug).checked = categoryConsent(category.slug);
+			}
+		});
+
 		overlay.classList.remove('cc-hide');
 		window.requestAnimationFrame(function ()
 		{
 			modal.classList.add('cc-modal-open');
+			modal.focus();
 		});
 
 		hideBanner();
@@ -857,12 +873,33 @@
 		}
 	}
 
+	/* Closed by the visitor (X, overlay, Escape): without a choice, show the banner again. */
+	function dismissModal()
+	{
+		closeModal();
+
+		if (!readConsent())
+		{
+			showBanner();
+		}
+	}
+
 	/* --------------------------------------------------------------------- */
 	/* Choice handling                                                         */
 	/* --------------------------------------------------------------------- */
 
 	function setChoice(choice, categories)
 	{
+		// e107CookieConsent.set('accepted') comes without categories: accept all of them.
+		if (choice === 'accepted' && !categories)
+		{
+			categories = {};
+			CATEGORIES.forEach(function (category)
+			{
+				categories[category.slug] = true;
+			});
+		}
+
 		writeConsent(choice, categories);
 		applyState(choice, categories);
 		hideBanner();
