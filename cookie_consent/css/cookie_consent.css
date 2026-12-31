@@ -60,6 +60,11 @@
 	margin: 0;
 	padding: 0;
 	line-height: 0;
+	/* Fill the whole 46px circle so the ENTIRE button is clickable, not
+	   just the 26px icon in the middle. */
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
 }
 
 .cc-revisit-wrapper .cc-btn-revisit:focus-visible {

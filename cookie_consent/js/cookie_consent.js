@@ -819,6 +819,15 @@
 		});
 	}
 
+	/* Escape closes the preference center, same as the X button. */
+	function onModalKeydown(e)
+	{
+		if (e.key === 'Escape' || e.key === 'Esc')
+		{
+			closeModal();
+		}
+	}
+
 	function openModal()
 	{
 		if (!modal)
@@ -827,6 +836,7 @@
 		}
 
 		syncModalState(); // always show the saved settings, never stale un-saved toggles
+		document.addEventListener('keydown', onModalKeydown);
 
 		if (!overlay)
 		{
@@ -851,6 +861,8 @@
 
 	function closeModal()
 	{
+		document.removeEventListener('keydown', onModalKeydown);
+
 		if (modal)
 		{
 			modal.classList.remove('cc-modal-open');
