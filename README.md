@@ -22,7 +22,7 @@ versions, servers, and PHP versions currently in use.
 - **Privacy policy link from e107 core.** When the URL is filled in under **Admin UI → Preferences → GDPR Settings → "URL to the Privacy Policy"**, a translated "Privacybeleid / Privacy Policy" link appears in the banner and the preference center automatically.
 - **Floating cookie settings button.** A classy line-art cookie icon (bottom-left) lets visitors re-open their preferences at any time — consent can always be changed or withdrawn.
 - **Optional third-party script blocking.** Cross-origin `<script>` tags are neutralized (`type="text/plain"` + `data-cc-src` restore) until consent, with a per-domain whitelist and a MutationObserver for dynamically added scripts. Best-effort by nature (see limitations).
-- **Multilingual.** English and Dutch language files included; all texts follow the site language. Category descriptions fall back to translated language strings unless overridden in the admin.
+- **Multilingual.** English, Dutch and French language files included; all texts follow the site language. Category descriptions fall back to translated language strings unless overridden in the admin.
 - **Accessible & theme-proof.** Keyboard-friendly, ARIA labels, hardened CSS (`!important` on shape-critical properties) so e107/Bootstrap themes can't turn buttons into rectangles.
 
 ## Requirements
@@ -115,7 +115,8 @@ cookie_consent/
 ├── LICENSE                     GNU GPL v3 full text
 └── languages/
     ├── English/                front + admin + global language files
-    └── Dutch/                  Volledig vertaald (Nederlands)
+    ├── Dutch/                  Volledig vertaald (Nederlands)
+    └── French/                 Entièrement traduit (Français)
 ```
 
 ## Changelog
@@ -135,6 +136,8 @@ cookie_consent/
 ### v2.2 — December 2026
 
 - **Front-end text bugfix (reported by a tester)**: all front-end strings are now read with `vartrue()` instead of `deftrue()`. e107's `deftrue()` resolves *constant names*, not values, so custom texts typed in the admin were silently ignored and the language defaults were always shown. Now: the admin's own text is shown, and an empty field falls back to the translated default in the site language.
+- **Complete French translation** (front + admin + global), contributed for sites running in French. The default-text cleanup migration now also recognises the French default texts (same exact-match policy as English/Dutch; admin-written custom text is never touched).
+- **Preference center: only "Save My Preferences" changes anything**: every time the modal opens, the category switches are re-synced with the choice that is actually stored and all accordions start collapsed. "Accept All" and "Decline" inside the modal now only flip the switches visually — closing via the X or an overlay click discards un-saved changes; the stored preference changes only when "Save My Preferences" is pressed. (If no choice has been made yet, closing the modal brings the banner back so the cookie settings stay accessible.)
 - **Admin placeholders for empty text fields**: the nine banner-text fields and the three category descriptions now show their translated default line as a greyed-out HTML `placeholder` (via `writeParms.placeholder`, current site language) when the field is empty. Placeholders are display-only — untouched fields still save empty, so language-following is preserved; typed text is stored as the field value and used on the front end.
 - **plugin.xml install defaults fixed + language-following restored**: text and category-description prefs previously shipped as literal `LAN_COOKIE_CONSENT_*` placeholder names, and older versions also seeded resolved default texts into them — both pinned the banner to one language (and showed placeholder names in the admin). Prefs now install empty and are never auto-seeded: an empty field always shows the translated default in the current site language. On existing installs, placeholder names and previously seeded default texts are removed automatically on the next admin visit (encoding-aware exact matching against the bundled language files; admin-written custom text is never touched).
 

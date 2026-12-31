@@ -1,0 +1,27 @@
+# e107 Cookie Consent plugin - line ending policy.
+#
+# e107 core and this plugin use Unix (LF) line endings everywhere. This file
+# tells Git to keep LF in the repository AND on every checkout, on any
+# operating system, so Windows "core.autocrlf" conversion can't flip them
+# and create phantom diffs. It also silences the GitHub notice:
+# "This file uses 'LF' line endings, but Git is configured to convert them
+# to 'CRLF' the next time the file is checked out."
+
+# All text files: normalize to LF in the repo, check out as LF.
+* text=auto eol=lf
+
+# Explicitly LF for everything we ship.
+*.php  text eol=lf
+*.xml  text eol=lf
+*.css  text eol=lf
+*.js   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+LICENSE text eol=lf
+
+# Never touch these.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.svg binary

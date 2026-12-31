@@ -284,7 +284,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		//    sides are html_entity_decode()d before comparing. Admin-written
 		//    custom text never matches and is never touched.
 		$knownTexts = array();
-		foreach(array('English', 'Dutch') as $lang)
+		foreach(array('English', 'Dutch', 'French') as $lang)
 		{
 			$lanFile = __DIR__ . '/languages/' . $lang . '/' . $lang . '_front.php';
 			if(is_file($lanFile))
@@ -340,7 +340,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		// files - they are frozen migration data. Exact matches only; text an
 		// admin wrote themselves is never touched.
 		$knownSeeds = array();
-		foreach(array('English', 'Dutch') as $lang)
+		foreach(array('English', 'Dutch', 'French') as $lang)
 		{
 			$lanFile = __DIR__ . '/languages/' . $lang . '/' . $lang . '_admin.php';
 			if(is_file($lanFile))

@@ -371,6 +371,9 @@
 	var modal = null;
 	var overlay = null;
 	var revisitBtn = null;
+	// Live references to the optional categories' switch/accordion/label,
+	// filled in by buildModal() and used by syncModalState().
+	var optionalControls = [];
 
 	function buildBanner()
 	{
@@ -588,6 +591,7 @@
 	function buildModal()
 	{
 		refreshSettings(); // settings may have arrived after script load
+		optionalControls = [];
 		modal = el('div', 'cc-modal');
 		modal.setAttribute('tabindex', '0');
 
@@ -674,6 +678,7 @@
 				input.setAttribute('aria-label', settings.categoryToggleLabel || 'Toggle category');
 				sw.appendChild(input);
 				row.appendChild(sw);
+				optionalControls.push({ slug: category.slug, checkbox: input, acc: acc, catBtn: catBtn });
 
 				(function (slug, checkbox)
 				{
@@ -720,10 +725,10 @@
 		rejectBtn.addEventListener('click', function ()
 		{
 			// Mirror of "Accept All": flip every optional toggle to OFF so the
-			// visitor sees all switches in the OFF position. The modal stays open;
-			// only "Save My Preferences" closes it. The declined choice is
-			// committed immediately underneath, so nothing is lost if the visitor
-			// instead closes via X or an overlay click.
+			// visitor sees all switches in the OFF position. This is VISUAL ONLY -
+			// nothing is committed here. Preferences change only when the visitor
+			// presses "Save My Preferences"; closing via X or an overlay click
+			// discards the changes (the next open re-syncs to the saved state).
 			CATEGORIES.forEach(function (category)
 			{
 				if (category.necessary)
@@ -737,16 +742,6 @@
 					checkbox.checked = false;
 				}
 			});
-
-			var declinedCategories = {};
-			CATEGORIES.forEach(function (category)
-			{
-				declinedCategories[category.slug] = !!category.necessary;
-			});
-
-			writeConsent('declined', declinedCategories);
-			applyState('declined', declinedCategories);
-			showRevisitButton();
 		});
 		btnWrapper.appendChild(rejectBtn);
 
@@ -779,9 +774,10 @@
 		{
 			// Flip every optional toggle to ON so the visitor sees all switches
 			// in the ON position. Accordions are left as they are (not force-opened).
-			// The modal stays open; "Save My Preferences" is what closes it. The
-			// choice is committed immediately underneath, so nothing is lost if the
-			// visitor instead closes via X or an overlay click.
+			// This is VISUAL ONLY - nothing is committed here. Preferences change
+			// only when the visitor presses "Save My Preferences"; closing via X
+			// or an overlay click discards the changes (the next open re-syncs to
+			// the saved state).
 			CATEGORIES.forEach(function (category)
 			{
 				if (category.necessary)
@@ -795,18 +791,6 @@
 					checkbox.checked = true;
 				}
 			});
-
-			// Commit the "all accepted" choice immediately so nothing is lost if
-			// the visitor closes the modal via X or overlay click.
-			var allCategories = {};
-			CATEGORIES.forEach(function (category)
-			{
-				allCategories[category.slug] = true;
-			});
-
-			writeConsent('accepted', allCategories);
-			applyState('accepted', allCategories);
-			showRevisitButton();
 		});
 		btnWrapper.appendChild(acceptAllBtn);
 
@@ -817,12 +801,32 @@
 		return modal;
 	}
 
+	/*
+	 * Re-syncs the optional switches with the SAVED consent every time the
+	 * modal opens. The modal DOM persists between opens; without this, toggles
+	 * the visitor changed but never saved (closed via X or overlay click
+	 * instead of "Save My Preferences") would still be shown next time.
+	 * Accordions always start collapsed - they are disclosure widgets for the
+	 * cookie lists, not part of the saved preference.
+	 */
+	function syncModalState()
+	{
+		optionalControls.forEach(function (control)
+		{
+			control.checkbox.checked = categoryConsent(control.slug);
+			control.acc.classList.remove('cc-accordion-active');
+			control.catBtn.setAttribute('aria-expanded', 'false');
+		});
+	}
+
 	function openModal()
 	{
 		if (!modal)
 		{
 			buildModal();
 		}
+
+		syncModalState(); // always show the saved settings, never stale un-saved toggles
 
 		if (!overlay)
 		{
@@ -854,6 +858,14 @@
 		if (overlay)
 		{
 			overlay.classList.add('cc-hide');
+		}
+
+		// A visitor who never made a choice must not be left without any cookie
+		// UI: openModal() hid the banner, so bring it (and the floating button)
+		// back when nothing has been saved yet.
+		if (!readConsent())
+		{
+			showBanner();
 		}
 	}
 
