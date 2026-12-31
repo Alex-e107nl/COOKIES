@@ -51,8 +51,13 @@ class cookie_consent_e_header
 		// (Admin UI -> Preferences -> GDPR Settings -> "URL to the Privacy Policy"),
 		// so a single core setting drives both this plugin link and any other
 		// core GDPR features. When empty, no link is rendered.
-		$privacyLink = trim((string) e107::getPref('gdpr_privacypolicy', ''));
-
+		// Decode first: e107 stores pref values entity-encoded, so a stored
+		// "&amp;" would otherwise survive into the href. replaceConstants()
+		// then expands e107 constants such as {e_BASE} (issue #2 - the core
+		// signup page does the same with the same setting).
+		$privacyLink = html_entity_decode(trim((string) e107::getPref('gdpr_privacypolicy', '')), ENT_QUOTES, 'UTF-8');
+		$privacyLink = e107::getParser()->replaceConstants($privacyLink, 'full');
+		
 		// Front-end style: the bundled design (default), or native Bootstrap 5.3 /
 		// Bootstrap 3 button styling for sites running those frameworks. The base
 		// stylesheet always loads (layout); a variant file overrides the skin and
@@ -65,29 +70,29 @@ class cookie_consent_e_header
 		}
 
 		$settings = array(
-			'title'              => vartrue($prefs['title'], LAN_COOKIE_CONSENT_FRONT_05),
-			'message'            => vartrue($prefs['message'], LAN_COOKIE_CONSENT_FRONT_01),
-			'accept'             => vartrue($prefs['accept'], LAN_COOKIE_CONSENT_FRONT_02),
-			'decline'            => vartrue($prefs['decline'], LAN_COOKIE_CONSENT_FRONT_04),
-			'customize'          => vartrue($prefs['customize'], LAN_COOKIE_CONSENT_FRONT_06),
-			'closeLabel'         => vartrue($prefs['closeLabel'], LAN_COOKIE_CONSENT_FRONT_07),
-			'revisitTitle'       => vartrue($prefs['revisitTitle'], LAN_COOKIE_CONSENT_FRONT_08),
-			'modalTitle'         => vartrue($prefs['modalTitle'], LAN_COOKIE_CONSENT_FRONT_09),
-			'modalMessage'       => vartrue($prefs['modalMessage'], LAN_COOKIE_CONSENT_FRONT_10),
-			'savePreferences'    => vartrue($prefs['savePreferences'], LAN_COOKIE_CONSENT_FRONT_11),
-			'alwaysActive'       => vartrue($prefs['alwaysActive'], LAN_COOKIE_CONSENT_FRONT_12),
-			'emptyCookiesText'   => vartrue($prefs['emptyCookiesText'], LAN_COOKIE_CONSENT_FRONT_13),
+			'title'              => self::prefText($prefs, 'title', LAN_COOKIE_CONSENT_FRONT_05),
+			'message'            => self::prefText($prefs, 'message', LAN_COOKIE_CONSENT_FRONT_01),
+			'accept'             => self::prefText($prefs, 'accept', LAN_COOKIE_CONSENT_FRONT_02),
+			'decline'            => self::prefText($prefs, 'decline', LAN_COOKIE_CONSENT_FRONT_04),
+			'customize'          => self::prefText($prefs, 'customize', LAN_COOKIE_CONSENT_FRONT_06),
+			'closeLabel'         => self::prefText($prefs, 'closeLabel', LAN_COOKIE_CONSENT_FRONT_07),
+			'revisitTitle'       => self::prefText($prefs, 'revisitTitle', LAN_COOKIE_CONSENT_FRONT_08),
+			'modalTitle'         => self::prefText($prefs, 'modalTitle', LAN_COOKIE_CONSENT_FRONT_09),
+			'modalMessage'       => self::prefText($prefs, 'modalMessage', LAN_COOKIE_CONSENT_FRONT_10),
+			'savePreferences'    => self::prefText($prefs, 'savePreferences', LAN_COOKIE_CONSENT_FRONT_11),
+			'alwaysActive'       => self::prefText($prefs, 'alwaysActive', LAN_COOKIE_CONSENT_FRONT_12),
+			'emptyCookiesText'   => self::prefText($prefs, 'emptyCookiesText', LAN_COOKIE_CONSENT_FRONT_13),
 			'categoryTitles'     => array(
-				'necessary'  => vartrue($prefs['catNecessaryTitle'], LAN_COOKIE_CONSENT_FRONT_20),
-				'functional' => vartrue($prefs['catFunctionalTitle'], LAN_COOKIE_CONSENT_FRONT_21),
-				'analytics'  => vartrue($prefs['catAnalyticsTitle'], LAN_COOKIE_CONSENT_FRONT_22),
+				'necessary'  => self::prefText($prefs, 'catNecessaryTitle', LAN_COOKIE_CONSENT_FRONT_20),
+				'functional' => self::prefText($prefs, 'catFunctionalTitle', LAN_COOKIE_CONSENT_FRONT_21),
+				'analytics'  => self::prefText($prefs, 'catAnalyticsTitle', LAN_COOKIE_CONSENT_FRONT_22),
 			),
 			// Category descriptions: fall back to the (translated) language
 			// strings when the pref is empty, so they follow the site language.
 			'categoryDescriptions' => array(
-				'necessary'  => vartrue($prefs['catNecessaryDesc'], LAN_COOKIE_CONSENT_FRONT_30),
-				'functional' => vartrue($prefs['catFunctionalDesc'], LAN_COOKIE_CONSENT_FRONT_31),
-				'analytics'  => vartrue($prefs['catAnalyticsDesc'], LAN_COOKIE_CONSENT_FRONT_32),
+				'necessary'  => self::prefText($prefs, 'catNecessaryDesc', LAN_COOKIE_CONSENT_FRONT_30),
+				'functional' => self::prefText($prefs, 'catFunctionalDesc', LAN_COOKIE_CONSENT_FRONT_31),
+				'analytics'  => self::prefText($prefs, 'catAnalyticsDesc', LAN_COOKIE_CONSENT_FRONT_32),
 			),
 			'cookies'            => $cookies,
 			'privacyLink'        => $privacyLink !== '' ? $privacyLink : null,
@@ -112,6 +117,38 @@ class cookie_consent_e_header
 
 		e107::js('settings', array('cookie_consent' => $settings));
 		e107::js('cookie_consent', 'js/cookie_consent.js');
+	}
+
+
+	/**
+	 * Resolve one text pref for the front end.
+	 *
+	 * - Empty pref: the translated default in the site language (LAN fallback),
+	 *   so the banner follows every language switch.
+	 * - A literal LAN constant name (left behind by v2.1 installs that stored
+	 *   constant names as pref values): treated as empty, so the banner never
+	 *   shows "LAN_COOKIE_CONSENT_..." to visitors before the admin migration
+	 *   has run (issue #10).
+	 * - Anything else: the admin's own text, HTML-decoded. e107 stores pref
+	 *   values entity-encoded (e_parse::toDB()) and the JS renders them with
+	 *   textContent, which would otherwise show literal &quot; / &#039;
+	 *   (issue #8). The cookie lists were already decoded in parseCookieList().
+	 *
+	 * @param array  $prefs
+	 * @param string $key
+	 * @param string $default
+	 * @return string
+	 */
+	protected static function prefText($prefs, $key, $default)
+	{
+		$value = isset($prefs[$key]) ? trim((string) $prefs[$key]) : '';
+
+		if($value !== '' && preg_match('/^LAN_COOKIE_CONSENT_[A-Z0-9_]+$/', $value))
+		{
+			return $default;
+		}
+
+		return ($value === '') ? $default : html_entity_decode($value, ENT_QUOTES, 'UTF-8');
 	}
 
 

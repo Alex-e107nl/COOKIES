@@ -21,8 +21,8 @@ versions, servers, and PHP versions currently in use.
 - **Cookie lists per category.** Admins maintain one cookie list per category (Necessary / Functional / Analytics) in `name | duration | description` format; visitors can inspect exactly which cookies each category uses.
 - **Privacy policy link from e107 core.** When the URL is filled in under **Admin UI → Preferences → GDPR Settings → "URL to the Privacy Policy"**, a translated "Privacybeleid / Privacy Policy" link appears in the banner and the preference center automatically.
 - **Floating cookie settings button.** A classy line-art cookie icon (bottom-left) lets visitors re-open their preferences at any time — consent can always be changed or withdrawn.
-- **Optional third-party script blocking.** Cross-origin `<script>` tags are neutralized (`type="text/plain"` + `data-cc-src` restore) until consent, with a per-domain whitelist and a MutationObserver for dynamically added scripts. Best-effort by nature (see limitations).
-- **Multilingual.** English, Dutch and French language files included; all texts follow the site language. Category descriptions fall back to translated language strings unless overridden in the admin.
+- **Optional third-party script blocking.** Cross-origin `<script>` tags are neutralized (`type="text/plain"` + `data-cc-src` restore) until consent, with a per-domain whitelist and a MutationObserver (including `src` attribute changes) for dynamically added scripts. Blocking stays active after a **Decline** — only an **Accept** releases the scripts. Best-effort by nature (see limitations).
+- **Multilingual.** English, Dutch, French, Czech and Slovak language files included; all texts follow the site language. Category descriptions fall back to translated language strings unless overridden in the admin.
 - **Accessible & theme-proof.** Keyboard-friendly, ARIA labels, hardened CSS (`!important` on shape-critical properties) so e107/Bootstrap themes can't turn buttons into rectangles.
 
 ## Requirements
@@ -55,6 +55,8 @@ versions, servers, and PHP versions currently in use.
 | Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons *and* the privacy-policy link are rendered with no plugin skin classes at all — buttons get only native Bootstrap classes (`btn btn-primary`, `btn-outline-secondary` / `btn-default`), the policy link is left class-less so your theme styles it natively. The variant stylesheet only adds mobile layout, toggle-switch and floating revisit-button colour (theme primary) and card radii from Bootstrap's CSS variables. |
 
 > **Note on language:** leaving a text field **empty** makes the banner use the translated default in the site language — it then follows every language switch. Empty admin fields show that default as a greyed-out **placeholder** (in the current site language) as a hint; the placeholder is never saved. Text you type in the admin always wins over the default and stays as typed, even after a language switch; clear the field again to return to the language-following default.
+
+> **Note on button design (GDPR / no dark patterns):** the bundled "Plugin design" deliberately gives Accept, Decline and Customize the *same* button colour, so the banner never steers visitors towards one option — a point Slovak and other regulators raise about cookie banners. In Bootstrap modes the buttons follow your theme's native hierarchy instead, while Decline stays exactly as easy to find as Accept.
 
 ### Cookie Lists tab
 
@@ -116,7 +118,9 @@ cookie_consent/
 └── languages/
     ├── English/                front + admin + global language files
     ├── Dutch/                  Volledig vertaald (Nederlands)
-    └── French/                 Entièrement traduit (Français)
+    ├── French/                 Entièrement traduit (Français)
+    ├── Czech/                  Přeloženo (čeština)
+    └── Slovak/                 Preložené (slovenčina)
 ```
 
 ## Changelog
@@ -138,6 +142,15 @@ cookie_consent/
 - **Front-end text bugfix (reported by a tester)**: all front-end strings are now read with `vartrue()` instead of `deftrue()`. e107's `deftrue()` resolves *constant names*, not values, so custom texts typed in the admin were silently ignored and the language defaults were always shown. Now: the admin's own text is shown, and an empty field falls back to the translated default in the site language.
 - **UX fixes for the floating cookie button and preference center**: the *entire* circular button is now clickable (previously only the small icon area in the middle responded), and the **Esc** key closes the preference center just like the X button or an overlay click.
 - **Complete French translation** (front + admin + global), contributed for sites running in French. The default-text cleanup migration now also recognises the French default texts (same exact-match policy as English/Dutch; admin-written custom text is never touched).
+- **Complete Czech and Slovak translations** (front + admin + global) by **Jimmi08** — verified constant-for-constant against the English files; the default-text cleanup migration recognises both languages as well.
+- **Cookie icon fix**: the SVG cookie outline and its "bite" are drawn as one closed path — the old code set two `d` attributes on the same `<path>`, so the second overwrote the first and only the dots remained visible (issue #4).
+- **Privacy-policy link constants** (issue #2): the core GDPR URL is now expanded with `e107::getParser()->replaceConstants(..., 'full')` (and HTML-decoded first), so values like `{e_BASE}privacy-policy` work — the same conversion the core signup page applies.
+- **e107_csrf in the default Necessary list** (issue #3): fresh installs on e107 2.4+ now list the `e107_csrf` CSRF-protection cookie alongside `PHPSESSID`. Lists already stored on installed sites are never touched, and each list is seeded independently — clearing one list no longer re-seeds/overwrites the other two (issue #9).
+- **Custom texts show quotes and apostrophes correctly** (issue #8): pref values are HTML-decoded before being handed to the banner script (e107 stores them entity-encoded; the JS renders with `textContent`), so `My "own" title, it's here` no longer appears as `My &quot;own&quot; title, it&#039;s here`.
+- **Upgrade safety for v2.1 installs** (issue #10): if a stored text is still a literal `LAN_COOKIE_CONSENT_*` constant name (v2.1 stored those as pref values), the front end falls back to the site-language default instead of showing the constant name — even before the plugin settings have been opened once to run the migration.
+- **Dark-theme readability in Bootstrap modes** (issue #11): the banner and preference center are white cards, so a dark theme's light text/link colours vanished on them. The BS5/BS3 variant stylesheets now pin readable colours (theme primary for links, grey for the outline buttons) — Accept, Customize, Decline and the privacy link are all legible on any theme.
+- **Banner re-show race fixed** (issue #13): closing the preference center within ~0.3 s of opening it (Esc/X/overlay) no longer makes the banner disappear until the next page load — the pending removal timer is cancelled when the banner is re-shown.
+- **Script-blocking improvements** (issue #14): blocking now stays active after **Decline** (only **Accept** releases deferred scripts), the observer also watches `src` attribute changes (catches "append first, set src afterwards" injection), and blocking starts as early as the settings allow instead of waiting for `DOMContentLoaded`. Scripts that already executed before the banner script loads still cannot be stopped by any client-side solution — see *Honest limitations*.
 - **Preference center: only "Save My Preferences" changes anything**: every time the modal opens, the category switches are re-synced with the choice that is actually stored and all accordions start collapsed. "Accept All" and "Decline" inside the modal now only flip the switches visually — closing via the X or an overlay click discards un-saved changes; the stored preference changes only when "Save My Preferences" is pressed. (If no choice has been made yet, closing the modal brings the banner back so the cookie settings stay accessible.)
 - **Admin placeholders for empty text fields**: the nine banner-text fields and the three category descriptions now show their translated default line as a greyed-out HTML `placeholder` (via `writeParms.placeholder`, current site language) when the field is empty. Placeholders are display-only — untouched fields still save empty, so language-following is preserved; typed text is stored as the field value and used on the front end.
 - **plugin.xml install defaults fixed + language-following restored**: text and category-description prefs previously shipped as literal `LAN_COOKIE_CONSENT_*` placeholder names, and older versions also seeded resolved default texts into them — both pinned the banner to one language (and showed placeholder names in the admin). Prefs now install empty and are never auto-seeded: an empty field always shows the translated default in the current site language. On existing installs, placeholder names and previously seeded default texts are removed automatically on the next admin visit (encoding-aware exact matching against the bundled language files; admin-written custom text is never touched).
@@ -150,6 +163,7 @@ cookie_consent/
 
 - **lonalore** — for [e107 CMS](https://e107.org) and years of dedicated stewardship of the project.
 - **Alex-e107nl** — plugin development & Dutch translation, [www.e107.nl](http://www.e107.nl)
+- **Jimmi08** — Czech & Slovak translations, plus thorough testing and detailed issue reports.
 
 ## License
 

@@ -202,8 +202,14 @@
 		el.removeAttribute('src');
 	}
 
+	// Guard so the attribute observer below does not re-defer scripts that
+	// releaseDeferredScripts() is (re-)inserting after an "accepted" choice.
+	var isReleasing = false;
+
 	function releaseDeferredScripts()
 	{
+		isReleasing = true;
+
 		var deferred = document.querySelectorAll('script[data-cc-src]');
 
 		for (var i = 0; i < deferred.length; i++)
@@ -214,11 +220,36 @@
 			el.type = '';
 			el.src = src; // re-inserted into the document flow on next tick if already in DOM
 		}
+
+		// Keep the guard until after the observer microtask triggered by
+		// re-adding src (this setTimeout macrotask runs after it).
+		window.setTimeout(function ()
+		{
+			isReleasing = false;
+		}, 0);
+	}
+
+	/*
+	 * Blocking stays ACTIVE while there is no stored choice or the stored
+	 * choice is "declined" - a visitor who declined must not have third-party
+	 * scripts released, and newly injected scripts must keep being deferred
+	 * (issue #14). Only an "accepted" choice stops the blocking.
+	 */
+	function blockingActive()
+	{
+		if (!isBlockScriptsEnabled())
+		{
+			return false;
+		}
+
+		var consent = readConsent();
+
+		return !consent || consent.choice !== 'accepted';
 	}
 
 	function scanAndDefer(root)
 	{
-		if (!isBlockScriptsEnabled() || readConsent())
+		if (!blockingActive())
 		{
 			return;
 		}
@@ -234,8 +265,16 @@
 		}
 	}
 
+	var blockingStarted = false;
+
 	function initScriptBlocking()
 	{
+		if (blockingStarted)
+		{
+			return;
+		}
+		blockingStarted = true;
+
 		scanAndDefer(document);
 
 		if (!isBlockScriptsEnabled() || !window.MutationObserver)
@@ -247,6 +286,19 @@
 		{
 			mutations.forEach(function (mutation)
 			{
+				if (mutation.type === 'attributes')
+				{
+					// Catches "append first, set src afterwards" script injection
+					// (issue #14). Skipped while releasing, so scripts released
+					// after an "accepted" choice are not deferred again.
+					var t = mutation.target;
+					if (!isReleasing && t && t.tagName === 'SCRIPT' && t.src && !t.getAttribute('data-cc-src') && shouldDefer(t.src))
+					{
+						deferScript(t);
+					}
+					return;
+				}
+
 				for (var i = 0; i < mutation.addedNodes.length; i++)
 				{
 					var node = mutation.addedNodes[i];
@@ -263,7 +315,7 @@
 			});
 		});
 
-		observer.observe(document.documentElement, {childList: true, subtree: true});
+		observer.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['src']});
 	}
 
 	/* --------------------------------------------------------------------- */
@@ -368,6 +420,7 @@
 	/* --------------------------------------------------------------------- */
 
 	var banner = null;
+	var bannerRemovalTimer = null;
 	var modal = null;
 	var overlay = null;
 	var revisitBtn = null;
@@ -454,6 +507,16 @@
 
 	function showBanner()
 	{
+		// Cancel a pending removal from a previous hideBanner(): otherwise the
+		// 350 ms timer can delete the banner right after it was re-shown (issue
+		// #13 - pressing Esc within ~0.3 s of opening the preference center
+		// made the banner vanish until the next page load).
+		if (bannerRemovalTimer)
+		{
+			window.clearTimeout(bannerRemovalTimer);
+			bannerRemovalTimer = null;
+		}
+
 		if (banner && banner.parentNode)
 		{
 			return;
@@ -482,8 +545,9 @@
 		}
 
 		banner.classList.remove('cc-visible');
-		window.setTimeout(function ()
+		bannerRemovalTimer = window.setTimeout(function ()
 		{
+			bannerRemovalTimer = null;
 			if (banner && banner.parentNode && !banner.classList.contains('cc-visible'))
 			{
 				banner.parentNode.removeChild(banner);
@@ -523,8 +587,7 @@
 
 			// Cookie outline with the classic "bite" on the top right.
 			var body = document.createElementNS(svgNS, 'path');
-			body.setAttribute('d', 'M27.5 15.6a11.5 11.5 0 1 0-11.1 14.4c1.6 0 3.1-.3 4.5-.9');
-			body.setAttribute('d', 'M22.8 4.9c-1 .6-1.6 1.7-1.6 2.9 0 1.9 1.5 3.4 3.4 3.4 1.2 0 2.3-.6 2.9-1.6');
+			body.setAttribute('d', 'M17.5 4.1A12 12 0 1 0 27.9 14.5a4.6 4.6 0 0 1-5.4-5 4.6 4.6 0 0 1-5-5.4z');
 			svg.appendChild(body);
 
 			// Chocolate chips as small filled dots.
@@ -929,6 +992,17 @@
 			initScriptBlocking();
 			showBanner();
 		}
+	}
+
+	// Start script blocking as early as possible (issue #14): when the settings
+	// are already injected before this file loads, the MutationObserver is live
+	// while the page is still parsing, instead of waiting for DOMContentLoaded.
+	// init() below remains the fallback and builds the banner. Note: scripts
+	// that already executed before this file loads cannot be stopped - the
+	// blocking is best-effort by design (see README).
+	if (isBlockScriptsEnabled())
+	{
+		initScriptBlocking();
 	}
 
 	if (document.readyState === 'loading')

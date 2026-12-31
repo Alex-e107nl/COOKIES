@@ -57,3 +57,17 @@
 .cc-preference-center {
 	border-radius: 4px;
 }
+
+/* Dark-theme readability (issue #11): same principle as the BS5 variant -
+   the white cards need dark text, and theme link colours can be too light.
+   BS3's btn-default already carries explicit dark-on-white colours, so the
+   buttons need no override here; the file loads after the theme stylesheet. */
+.cc-consent-container,
+.cc-preference-center {
+	color: #333333;
+}
+
+.cc-consent-container .cc-notice-group > a,
+.cc-preference-center .cc-modal-policy-row > a {
+	color: #337ab7;
+}

@@ -284,7 +284,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		//    sides are html_entity_decode()d before comparing. Admin-written
 		//    custom text never matches and is never touched.
 		$knownTexts = array();
-		foreach(array('English', 'Dutch', 'French') as $lang)
+		foreach(array('English', 'Dutch', 'French', 'Czech', 'Slovak') as $lang)
 		{
 			$lanFile = __DIR__ . '/languages/' . $lang . '/' . $lang . '_front.php';
 			if(is_file($lanFile))
@@ -340,7 +340,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 		// files - they are frozen migration data. Exact matches only; text an
 		// admin wrote themselves is never touched.
 		$knownSeeds = array();
-		foreach(array('English', 'Dutch', 'French') as $lang)
+		foreach(array('English', 'Dutch', 'French', 'Czech', 'Slovak') as $lang)
 		{
 			$lanFile = __DIR__ . '/languages/' . $lang . '/' . $lang . '_admin.php';
 			if(is_file($lanFile))
@@ -409,25 +409,32 @@ class cookie_consent_admin_ui extends e_admin_ui
 			$changed = true;
 		}
 
-		// Seed default cookie lists once (only if the pref is still empty).
-		if(trim((string) vartrue($prefs['cookiesNecessary'], '')) === '')
-		{
-			$config->set('cookiesNecessary', implode("\n", array(
+		// Seed default cookie lists ONCE per list, and only for installs that
+		// predate the pref entirely (key missing from the stored prefs). Each
+		// list is checked individually: a list an admin cleared is a stored
+		// empty value and is NEVER overwritten again (issue #9 - the old code
+		// checked cookiesNecessary only, then re-seeded all three lists, so
+		// clearing Necessary wiped custom Functional/Analytics lines).
+		$defaultLists = array(
+			'cookiesNecessary' => implode("\n", array(
 				'# One cookie per line:  name | duration | description',
 				'PHPSESSID | session | e107 login/session cookie. Strictly necessary — cannot be disabled.',
-			)));
-
-
-			$config->set('cookiesFunctional', implode("\n", array(
+				'e107_csrf | session | CSRF protection token for guest forms (e107 2.4+). Strictly necessary — removed after login.',
+			)),
+			'cookiesFunctional' => implode("\n", array(
 				'# One cookie per line:  name | duration | description',
 				'e107_tzOffset | session | Remembers the user\'s timezone offset setting.',
-			)));
+			)),
+			'cookiesAnalytics' => '# One cookie per line:  name | duration | description',
+		);
 
-
-			$config->set('cookiesAnalytics', '# One cookie per line:  name | duration | description');
-
-
-			$changed = true;
+		foreach($defaultLists as $listKey => $listValue)
+		{
+			if(!isset($prefs[$listKey]))
+			{
+				$config->set($listKey, $listValue);
+				$changed = true;
+			}
 		}
 
 		// Persist immediately (no POST merge, no user-facing messages). Without

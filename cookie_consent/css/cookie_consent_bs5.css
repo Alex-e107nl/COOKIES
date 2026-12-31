@@ -58,3 +58,29 @@
 .cc-preference-center {
 	border-radius: var(--bs-border-radius-lg, 0.5rem);
 }
+
+/* Dark-theme readability (issue #11): the banner and preference center are
+   always white cards, but in Bootstrap modes the buttons and the privacy
+   link take their colours from the theme - a dark theme's light text/link
+   colours would vanish on the white surface. Pin readable colours here;
+   the theme primary stays perfectly visible on white. Specificity: the
+   container+attribute selectors outrank the theme's single-class button
+   rules, and this file loads after the theme stylesheet. */
+.cc-consent-container,
+.cc-preference-center {
+	color: #212529;
+}
+
+.cc-consent-container .cc-notice-group > a,
+.cc-preference-center .cc-modal-policy-row > a {
+	color: var(--bs-primary, #0d6efd);
+}
+
+/* Outline buttons (Customize / Decline) keep a readable grey on white. */
+.cc-consent-container [data-cc-action="customize"],
+.cc-consent-container [data-cc-action="decline"],
+.cc-preference-center [data-cc-action="customize"],
+.cc-preference-center [data-cc-action="decline"] {
+	color: #6c757d;
+	border-color: #adb5bd;
+}

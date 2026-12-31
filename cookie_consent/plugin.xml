@@ -29,7 +29,8 @@
 		<pref name="allowedHosts"></pref>
 		<pref name="cssStyle">own</pref>
 		<pref name="cookiesNecessary"># One cookie per line:  name | duration | description
-PHPSESSID | session | e107 login/session cookie. Strictly necessary — cannot be disabled.</pref>
+PHPSESSID | session | e107 login/session cookie. Strictly necessary — cannot be disabled.
+e107_csrf | session | CSRF protection token for guest forms (e107 2.4+). Strictly necessary — removed after login.</pref>
 		<pref name="catNecessaryDesc"></pref>
 		<pref name="cookiesFunctional"># One cookie per line:  name | duration | description
 e107_tzOffset | session | Remembers the user's timezone offset setting.</pref>
