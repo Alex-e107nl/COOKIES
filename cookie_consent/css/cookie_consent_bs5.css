@@ -76,9 +76,13 @@
 	color: var(--bs-primary, #0d6efd);
 }
 
-/* Outline buttons (Customize / Decline) keep a readable grey on white. */
+/* Outline buttons (Accept All / Customize / Decline) keep a readable grey
+   on white. Accept All shares the Decline outline style (GDPR equal-weight:
+   no steering toward acceptance), so it needs the same pinned colour. */
+.cc-consent-container [data-cc-action="accept"],
 .cc-consent-container [data-cc-action="customize"],
 .cc-consent-container [data-cc-action="decline"],
+.cc-preference-center [data-cc-action="accept"],
 .cc-preference-center [data-cc-action="customize"],
 .cc-preference-center [data-cc-action="decline"] {
 	color: #6c757d;

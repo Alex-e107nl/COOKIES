@@ -178,15 +178,19 @@
 	outline-offset: 2px;
 }
 
+/* Own ("Plugin design") mode: Accept, Decline and Customize are equal-weight
+   outline buttons (GDPR / no dark patterns - no steering towards one choice),
+   while "Save My Preferences" is the only solid button: saving is an explicit
+   confirmation inside the preference center, not a banner choice. */
 .cc-btn-customize,
 .cc-btn-reject,
-.cc-btn-preferences {
+.cc-btn-accept {
 	color: #1863dc !important;
 	background: transparent !important;
 	border: 2px solid #1863dc !important;
 }
 
-.cc-btn-accept {
+.cc-btn-preferences {
 	background: #1863dc !important;
 	color: #ffffff !important;
 	border: 2px solid #1863dc !important;
