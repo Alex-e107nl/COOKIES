@@ -22,6 +22,7 @@ define("LAN_COOKIE_CONSENT_FRONT_13", "No cookies to display.");
 define("LAN_COOKIE_CONSENT_FRONT_20", "Necessary");
 define("LAN_COOKIE_CONSENT_FRONT_21", "Functional");
 define("LAN_COOKIE_CONSENT_FRONT_22", "Analytics");
+define("LAN_COOKIE_CONSENT_FRONT_23", "Marketing");
 
 // Category descriptions (defaults; admins can override per category in the
 // admin under Cookie Lists). These follow the site language.
@@ -32,3 +33,6 @@ define("LAN_COOKIE_CONSENT_FRONT_32", "Analytical cookies are used to understand
 // Label for the privacy policy link shown in the banner and preference center
 // (URL comes from the plugin setting or e107 core GDPR "Privacy Policy" URL).
 define("LAN_COOKIE_CONSENT_FRONT_33", "Privacy Policy");
+define("LAN_COOKIE_CONSENT_FRONT_34", "Marketing cookies are used to track visitors across websites. The intention is to display ads that are relevant and engaging for the individual user, e.g. Facebook Pixel, Google Ads or embedded videos from YouTube.");
+define("LAN_COOKIE_CONSENT_FRONT_35", "Third-party content (YouTube videos, maps, etc.) stays blocked until you agree: allow it via Marketing, or click a placeholder box to load just that one item.");
+define("LAN_COOKIE_CONSENT_FRONT_36", "Third-party content is blocked until you agree. Click to load this item.");

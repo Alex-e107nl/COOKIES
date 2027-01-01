@@ -18,6 +18,74 @@ e107::lan('cookie_consent', true, true);
 // Front-end strings are needed too (for seeding default pref values below).
 e107::lan('cookie_consent', false, true);
 
+// Cookie scan (phase 1): own-domain cookies only.
+// NOTE on the admin render order: e107_admin/auth.php flushes the page HEADER
+// (and the header-zone script tags) BEFORE runPage() dispatches - and this
+// file is only loaded DURING runPage(). So a header-zone e107::js() file call
+// here would never render in the admin. The FOOTER zones ('footer', 'settings',
+// 'footer_inline') and the late CSS pass are flushed AFTER runPage(), which is
+// why the script is handed to the browser as footer-inline code (its file
+// contents, wrapped in <script> by e107) instead of a file reference. CSS is
+// fine as a file: footer.php late-renders the plugin_css queue.
+e107::css('cookie_consent', 'css/cookie_scan.css');
+
+$cookieScanKnown = array(
+	// e107 core cookies
+	'PHPSESSID'    => array('necessary', 'session', 'e107 login/session cookie. Strictly necessary - cannot be disabled.'),
+	'e107_csrf'    => array('necessary', 'session', 'CSRF protection token for guest forms (e107 2.4+). Strictly necessary - removed after login.'),
+	'e107_tzOffset' => array('functional', 'session', 'Remembers the user\'s timezone offset setting.'),
+	// Google Analytics
+	'_ga'     => array('analytics', '2 years', 'Used by Google Analytics to distinguish users.'),
+	'_gid'    => array('analytics', '24 hours', 'Used by Google Analytics to distinguish users.'),
+	'_gat'    => array('analytics', '1 minute', 'Used by Google Analytics to throttle request rate.'),
+	'_gcl_au' => array('marketing', '3 months', 'Used by Google Ads to measure advertising performance.'),
+	// Meta (Facebook)
+	'_fbp' => array('marketing', '3 months', 'Used by Meta (Facebook) to measure advertising performance.'),
+	'_fbc' => array('marketing', '3 months', 'Used by Meta (Facebook) to measure advertising performance.'),
+	// Matomo / Piwik (self-hosted: first-party, so these ARE own-domain)
+	'_pk_id'  => array('analytics', '13 months', 'First-party Matomo/Piwik analytics cookie (visitor ID).'),
+	'_pk_ses' => array('analytics', '30 minutes', 'First-party Matomo/Piwik analytics cookie (session).'),
+);
+
+// The core "Cookie/Session name" setting (Admin UI -> Preferences -> Security):
+// if the site renamed its session cookie, pre-label it as necessary too.
+$cookieScanSessionName = trim((string) e107::getPref('cookie_name', ''));
+if($cookieScanSessionName !== '' && $cookieScanSessionName !== 'PHPSESSID' && !isset($cookieScanKnown[$cookieScanSessionName]))
+{
+	$cookieScanKnown[$cookieScanSessionName] = array('necessary', 'session', 'e107 session cookie (custom name from core Preferences -> Security). Strictly necessary.');
+}
+
+// 1) the data blob (read lazily on button click, so order does not matter),
+// 2) the scan script itself (js/cookie_scan.js, inlined - see the note above).
+e107::js('footer-inline', 'window.e107CookieScan=' . json_encode(array(
+	'cookies' => array_values(array_unique(array_map('strval', array_keys((array) $_COOKIE)))),
+	'known'   => $cookieScanKnown,
+	'cats'    => array(
+		'necessary'  => LAN_COOKIE_CONSENT_FRONT_20,
+		'functional' => LAN_COOKIE_CONSENT_FRONT_21,
+		'analytics'  => LAN_COOKIE_CONSENT_FRONT_22,
+		'marketing'  => LAN_COOKIE_CONSENT_FRONT_23,
+	),
+	'i18n'    => array(
+		'button'   => LAN_COOKIE_CONSENT_ADMIN_SCAN_BUTTON,
+		'title'    => LAN_COOKIE_CONSENT_ADMIN_SCAN_TITLE,
+		'intro'    => LAN_COOKIE_CONSENT_ADMIN_SCAN_INTRO,
+		'none'     => LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE,
+		'add'      => LAN_COOKIE_CONSENT_ADMIN_SCAN_ADD,
+		'close'    => LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE,
+		'category' => LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY,
+		'unknown'  => LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN,
+		'exists'   => LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS,
+	),
+	'lists'    => array('cookiesNecessary', 'cookiesFunctional', 'cookiesAnalytics', 'cookiesMarketing'),
+)) . ';');
+
+$cookieScanJs = (string) file_get_contents(__DIR__ . '/js/cookie_scan.js');
+if($cookieScanJs !== '')
+{
+	e107::js('footer-inline', $cookieScanJs);
+}
+
 
 /**
  * Class cookie_consent_admin.
@@ -184,6 +252,14 @@ class cookie_consent_admin_ui extends e_admin_ui
 			'data'       => 'int',
 			'tab'        => 0,
 		),
+		'blockEmbeds'    => array(
+			'title'      => LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS,
+			'help'       => LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP,
+			'type'       => 'boolean',
+			'writeParms' => 'label=yesno',
+			'data'       => 'int',
+			'tab'        => 0,
+		),
 		'allowedHosts'   => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS_HELP,
@@ -207,13 +283,6 @@ class cookie_consent_admin_ui extends e_admin_ui
 		),
 
 		// Tab 1 — Cookie lists (viewable in the preference center)
-		'cookiesNecessary'  => array(
-			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY,
-			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
-			'type'  => 'textarea',
-			'data'  => 'str',
-			'tab'   => 1,
-		),
 		'catNecessaryDesc'  => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
@@ -222,8 +291,8 @@ class cookie_consent_admin_ui extends e_admin_ui
 			'data'  => 'str',
 			'tab'   => 1,
 		),
-		'cookiesFunctional' => array(
-			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL,
+		'cookiesNecessary'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
 			'type'  => 'textarea',
 			'data'  => 'str',
@@ -237,8 +306,8 @@ class cookie_consent_admin_ui extends e_admin_ui
 			'data'  => 'str',
 			'tab'   => 1,
 		),
-		'cookiesAnalytics'  => array(
-			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS,
+		'cookiesFunctional' => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
 			'type'  => 'textarea',
 			'data'  => 'str',
@@ -249,6 +318,28 @@ class cookie_consent_admin_ui extends e_admin_ui
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
 			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_32),
 			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'cookiesAnalytics'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
+			'type'  => 'textarea',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'catMarketingDesc'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_CATDESC_MARKETING,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP,
+			'writeParms' => array('placeholder' => LAN_COOKIE_CONSENT_FRONT_34),
+			'type'  => 'text',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		'cookiesMarketing'  => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
+			'type'  => 'textarea',
 			'data'  => 'str',
 			'tab'   => 1,
 		),
@@ -356,7 +447,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 			}
 		}
 
-		foreach(array('catNecessaryDesc', 'catFunctionalDesc', 'catAnalyticsDesc') as $key)
+		foreach(array('catNecessaryDesc', 'catFunctionalDesc', 'catAnalyticsDesc', 'catMarketingDesc') as $key)
 		{
 			if(isset($prefs[$key]) && trim((string) $prefs[$key]) !== '')
 			{
@@ -403,6 +494,13 @@ class cookie_consent_admin_ui extends e_admin_ui
 			$changed = true;
 		}
 
+		// Embed blocking defaults to ON (key missing = pre-feature install).
+		if(!isset($prefs['blockEmbeds']))
+		{
+			$config->set('blockEmbeds', 1);
+			$changed = true;
+		}
+
 		if(!in_array(vartrue($prefs['cssStyle'], ''), array('own', 'bootstrap5', 'bootstrap3'), true))
 		{
 			$config->set('cssStyle', 'own');
@@ -426,6 +524,7 @@ class cookie_consent_admin_ui extends e_admin_ui
 				'e107_tzOffset | session | Remembers the user\'s timezone offset setting.',
 			)),
 			'cookiesAnalytics' => '# One cookie per line:  name | duration | description',
+			'cookiesMarketing' => '# One cookie per line:  name | duration | description',
 		);
 
 		foreach($defaultLists as $listKey => $listValue)

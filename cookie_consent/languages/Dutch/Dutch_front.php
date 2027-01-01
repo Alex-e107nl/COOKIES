@@ -22,6 +22,7 @@ define("LAN_COOKIE_CONSENT_FRONT_13", "Geen cookies om weer te geven.");
 define("LAN_COOKIE_CONSENT_FRONT_20", "Noodzakelijk");
 define("LAN_COOKIE_CONSENT_FRONT_21", "Functioneel");
 define("LAN_COOKIE_CONSENT_FRONT_22", "Analytisch");
+define("LAN_COOKIE_CONSENT_FRONT_23", "Marketing");
 
 // Category descriptions (defaults; admins can override per category in the
 // admin under Cookielijsten). These follow the site language.
@@ -32,3 +33,6 @@ define("LAN_COOKIE_CONSENT_FRONT_32", "Analytische cookies worden gebruikt om te
 // Label for the privacy policy link shown in the banner and preference center
 // (URL comes from the plugin setting or e107 core GDPR "Privacy Policy" URL).
 define("LAN_COOKIE_CONSENT_FRONT_33", "Privacybeleid");
+define("LAN_COOKIE_CONSENT_FRONT_34", "Marketingcookies worden gebruikt om bezoekers op verschillende websites te volgen. Het doel is om advertenties te tonen die relevant en boeiend zijn voor de individuele gebruiker, zoals Facebook Pixel, Google Ads of ingebedde video's van YouTube.");
+define("LAN_COOKIE_CONSENT_FRONT_35", "Inhoud van derden (YouTube-video's, kaarten, enz.) blijft geblokkeerd tot u instemt: sta dit toe via Marketing, of klik op een placeholder-vak om slechts één onderdeel te laden.");
+define("LAN_COOKIE_CONSENT_FRONT_36", "Inhoud van derden is geblokkeerd tot u instemt. Klik om dit onderdeel te laden.");

@@ -1,4 +1,4 @@
-# Cookie Consent — e107 plugin v2.2
+# Cookie Consent — e107 plugin v2.3
 
 A GDPR/AVG-compliant cookie consent banner for [e107 CMS](https://e107.org) **2.3.13+** (verified against v2.3.14) — fully local, no external libraries, no CDN, no jQuery. Everything ships inside the plugin folder.
 
@@ -18,10 +18,11 @@ versions, servers, and PHP versions currently in use.
 - **Zero cookies before consent.** The visitor's choice is stored in `localStorage`, so the plugin itself never sets a cookie until consent is given — a GDPR advantage over cookie-based banners.
 - **CookieYes-style design.** Floating card (bottom-left) with a preference-center modal: per-category accordions and a viewable cookie list (name | duration | description), modeled after CookieYes' "box" banner but rebuilt natively with `cc-*` classes — no copied code.
 - **Real choice, every time.** Accept All / Decline / Customize in the banner; inside the modal, Accept All flips all toggles ON and Decline flips them OFF (the modal stays open), and only **"Save My Preferences"** commits the current toggle states and closes it. Necessary cookies are "Always Active" with a locked switch.
-- **Cookie lists per category.** Admins maintain one cookie list per category (Necessary / Functional / Analytics) in `name | duration | description` format; visitors can inspect exactly which cookies each category uses.
+- **Cookie lists per category.** Admins maintain one cookie list per category (Necessary / Functional / Analytics / Marketing) in `name | duration | description` format; visitors can inspect exactly which cookies each category uses.
 - **Privacy policy link from e107 core.** When the URL is filled in under **Admin UI → Preferences → GDPR Settings → "URL to the Privacy Policy"**, a translated "Privacybeleid / Privacy Policy" link appears in the banner and the preference center automatically.
 - **Floating cookie settings button.** A classy line-art cookie icon (bottom-left) lets visitors re-open their preferences at any time — consent can always be changed or withdrawn.
 - **Optional third-party script blocking.** Cross-origin `<script>` tags are neutralized (`type="text/plain"` + `data-cc-src` restore) until consent, with a per-domain whitelist and a MutationObserver (including `src` attribute changes) for dynamically added scripts. Blocking stays active after a **Decline** — only an **Accept** releases the scripts. Best-effort by nature (see limitations).
+- **Optional third-party embed blocking.** Third-party `<iframe>` embeds (YouTube videos, Google Maps, social embeds, ...) are parked behind a neutral placeholder until consent: no request is made and no third-party cookie is set. Visitors who **Decline** can still click a placeholder to load just that one piece of content - explicit per-item consent. One admin switch ("Block embedded content", on by default); the allowed-hosts whitelist applies to embeds as well.
 - **Multilingual.** English, Dutch, French, Czech and Slovak language files included; all texts follow the site language. Category descriptions fall back to translated language strings unless overridden in the admin.
 - **Accessible & theme-proof.** Keyboard-friendly, ARIA labels, hardened CSS (`!important` on shape-critical properties) so e107/Bootstrap themes can't turn buttons into rectangles.
 
@@ -51,7 +52,8 @@ versions, servers, and PHP versions currently in use.
 | Cookie settings button tooltip | Tooltip of the floating revisit button. |
 | Expiry days | How long the consent choice is remembered (default 180) before asking again. |
 | Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
-| Allowed script hosts | Comma-separated whitelist for that blocking, e.g. `cdn.example.com`. |
+| Block embedded content | Park third-party `<iframe>` embeds (YouTube, Maps, ...) behind a click-to-load placeholder until consent (on by default). |
+| Allowed script hosts | Comma-separated whitelist for script and embed blocking, e.g. `cdn.example.com`. |
 | Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons *and* the privacy-policy link are rendered with no plugin skin classes at all — buttons get only native Bootstrap classes ("Save My Preferences": `btn btn-primary`; Accept All / Decline / Customize: `btn-outline-secondary` / `btn-default`), the policy link is left class-less so your theme styles it natively. The variant stylesheet only adds mobile layout, toggle-switch and floating revisit-button colour (theme primary) and card radii from Bootstrap's CSS variables. |
 
 > **Note on language:** leaving a text field **empty** makes the banner use the translated default in the site language — it then follows every language switch. Empty admin fields show that default as a greyed-out **placeholder** (in the current site language) as a hint; the placeholder is never saved. Text you type in the admin always wins over the default and stays as typed, even after a language switch; clear the field again to return to the language-following default.
@@ -60,7 +62,7 @@ versions, servers, and PHP versions currently in use.
 
 ### Cookie Lists tab
 
-One textarea per category (Necessary / Functional / Analytics), one cookie per line:
+A **Scan cookies** button (top of the tab) finds the cookies this browser currently holds for your site - see *Cookie scan* below. Below it, one textarea per category (Necessary / Functional / Analytics / Marketing), one cookie per line:
 
 ```
 # name | duration | description
@@ -87,7 +89,7 @@ document.addEventListener('cookieconsentchange', function (e) {
 The `<html>` element carries `data-cookie-consent="granted|denied|pending"` so themes and CSS can react to the state. Consent is stored in `localStorage` under the key `e107CookieConsent`:
 
 ```json
-{ "choice": "accepted", "categories": { "necessary": true, "functional": true, "analytics": false }, "ts": 1733865600000 }
+{ "choice": "accepted", "categories": { "necessary": true, "functional": true, "analytics": false, "marketing": true }, "ts": 1733865600000 }
 ```
 
 ## GDPR / AVG notes
@@ -100,19 +102,23 @@ The banner mechanics follow European requirements: prior consent before non-esse
 ## Honest limitations
 
 - **Strictly necessary cookies are never blocked.** The e107 login session (`PHPSESSID`) and CSRF tokens are exempt under GDPR/ePrivacy — blocking them would break login for everyone.
-- Script blocking is **best-effort**: it works for parser-inserted and dynamically added `<script src>` tags, but inline scripts and anything already executed before the banner script runs cannot be stopped by any purely client-side solution. For hard guarantees, gate optional cookies/scripts server-side on the consent state/event.
+- The **cookie scan** only sees cookies on your own domain, and only those your browser actually holds: visit your site's pages first (and give consent where asked) before scanning. Cookies that third parties set on *their* domain (e.g. youtube.com, facebook.com) are never visible to PHP or JavaScript on your site and therefore cannot be scanned - detect those services by the scripts they load (a future enhancement) or list them manually.
+- Script blocking is **best-effort**: blocking starts while the page is still parsing (the settings watcher fires as soon as e107's footer settings JSON lands, and stays active for a stored "declined" choice), so it works for parser-inserted and dynamically added `<script src>` tags. But *inline* scripts and anything already executed before the banner script is parsed cannot be stopped by any purely client-side solution. For hard guarantees, gate optional cookies/scripts server-side on the consent state/event.
+- Embed blocking has the same best-effort nature: an `<iframe>` that already loaded before the plugin script runs cannot be un-loaded. Parked embeds are force-navigated to `about:blank`, which cancels an in-flight load so the third-party document never paints over the placeholder - but be aware the browser may already have sent the third-party request for an embed that was in the page HTML before the settings arrive (e107 delivers the settings with the page). A hard zero-request guarantee would need server-side gating.
 
 ## File overview
 
 ```
 cookie_consent/
-├── plugin.xml                  Plugin manifest (v2.1, compatible 2.3.13+)
+├── plugin.xml                  Plugin manifest (v2.3, compatible 2.3.13+)
 ├── e_header.php                Loads bundled css/js; builds JS settings incl. privacy link
 ├── admin_config.php            Admin UI: Banner + Cookie Lists tabs, v1.x migration
 ├── js/cookie_consent.js        Vanilla-JS banner, preference center, revisit button
+├── js/cookie_scan.js           Admin "Scan cookies" helper for the Cookie Lists tab (scan modal, known-cookie table)
 ├── css/cookie_consent.css      CookieYes-style design, theme-proof cc-* classes (base + default skin)
 ├── css/cookie_consent_bs5.css  Bootstrap 5.3 style variant (mobile layout, switch + revisit colour, card radii)
 ├── css/cookie_consent_bs3.css  Bootstrap 3 style variant (mobile layout, switch + revisit colour, card radii)
+├── css/cookie_scan.css         Admin scan-modal styles (ccs-* classes, no overlap with the front-end cc-* skin)
 ├── images/                     Plugin icons (line-art cookie)
 ├── LICENSE                     GNU GPL v3 full text
 └── languages/
@@ -137,6 +143,13 @@ cookie_consent/
 - **e107 v2.3.14 compatibility audit**: every core API used was verified against the v2.3.14 release source — prefs `remove()`/`save()`, `e107::lan()/css()/js()`, admin-UI dropdowns and tabs, `getperms()`. Language files use plain `define()` only; no newer-style APIs (e.g. `createQueryBuilder()`) are used anywhere in the plugin.
 - Category descriptions are no longer auto-seeded into the database: they stay empty so the translated language fallback applies and follows the site language. Old auto-seeds — English *and* Dutch — are detected via the frozen default texts in the bundled lan files (language-independent, replaces a no-op English lan load) and cleaned up on the next admin visit. The category-description help text now mentions this.
 
+### v2.3 — January 2027
+
+- **Marketing cookie category**: a fourth category (slug `marketing`) joins Necessary / Functional / Analytics, with its own cookie list, preference-center accordion and translated title + default description in all five languages. Rationale: Facebook Pixel, Google Ads and embedded videos are neither functional nor analytics, and EU/SK guidance expects a separate, individually refuseable marketing purpose (same category as Cookie-Script / CookieYes). The preference center stays the same size: the modal is capped at 79vh with a scrolling body, so the extra accordion adds one row inside the existing scroll area.
+- **Cookie Lists tab: description above the list** — every category now shows its description field directly ABOVE its cookie-list textarea (it used to sit below), so the explanation is read before the list is edited. The order is identical for all four categories.
+- **Cookie scan (admin)**: a "Scan cookies" button on the Cookie Lists tab reads the cookies this browser holds for the site - the server-side list (`$_COOKIE`, includes HttpOnly cookies, and honours a renamed core session cookie from Preferences -> Security) merged with `document.cookie` - and matches them against a small built-in table (e107 core, Google Analytics/Ads, Meta, self-hosted Matomo/Piwik). A modal lets the admin tick cookies and assign a category; checked cookies are inserted into the matching list textarea (known cookies with duration + description, unknown ones as a bare name) and nothing is saved until the admin presses the normal Save button. Cookies already listed are detected and skipped. Own-domain only, by necessity - see *Honest limitations*.
+- **Third-party embed blocking (click-to-load)**: cross-origin `<iframe>` embeds (YouTube videos, Google Maps, social embeds, ...) are parked before consent *and* after **Decline** - the `src` is moved to `data-cc-src` and a neutral placeholder box is shown, so the placeholder is shown and the player never runs (the third-party request itself may already have left for embeds in the page HTML - see the limitations note above). The new "Block embedded content" switch (Banner tab, on by default) controls it; the allowed-hosts whitelist applies to embeds as well, and same-origin embeds are never touched. Visitors who declined can click a placeholder to load just that one embed (explicit per-item consent, never released automatically); **Accept** releases all parked embeds. While embeds are blocked, the preference center shows one translated note (LAN_COOKIE_CONSENT_FRONT_35, all 5 languages) explaining the Marketing toggle and the click-to-load boxes. The placeholder box itself carries a short translated message (LAN_COOKIE_CONSENT_FRONT_36, all 5 languages) - "blocked until you agree, click to load" - painted into the box, so visitors never see an unexplained grey square. Polish in the same vein: the preference center appends the privacy-policy link inline to the end of its intro message (no separate row, saving vertical space), and the click-to-load placeholder is always a muted dark-grey box with light text - visible and readable on every theme, light or dark, with no theme detection at all.
+
 ### v2.2 — December 2026
 
 - **Front-end text bugfix (reported by a tester)**: all front-end strings are now read with `vartrue()` instead of `deftrue()`. e107's `deftrue()` resolves *constant names*, not values, so custom texts typed in the admin were silently ignored and the language defaults were always shown. Now: the admin's own text is shown, and an empty field falls back to the translated default in the site language.
@@ -150,10 +163,10 @@ cookie_consent/
 - **Upgrade safety for v2.1 installs** (issue #10): if a stored text is still a literal `LAN_COOKIE_CONSENT_*` constant name (v2.1 stored those as pref values), the front end falls back to the site-language default instead of showing the constant name — even before the plugin settings have been opened once to run the migration.
 - **Dark-theme readability in Bootstrap modes** (issue #11): the banner and preference center are white cards, so a dark theme's light text/link colours vanished on them. The BS5/BS3 variant stylesheets now pin readable colours (theme primary for links, grey for the outline buttons) — Accept, Customize, Decline and the privacy link are all legible on any theme.
 - **Banner re-show race fixed** (issue #13): closing the preference center within ~0.3 s of opening it (Esc/X/overlay) no longer makes the banner disappear until the next page load — the pending removal timer is cancelled when the banner is re-shown.
-- **Script-blocking improvements** (issue #14): blocking now stays active after **Decline** (only **Accept** releases deferred scripts), the observer also watches `src` attribute changes (catches "append first, set src afterwards" injection), and blocking starts as early as the settings allow instead of waiting for `DOMContentLoaded`. Scripts that already executed before the banner script loads still cannot be stopped by any client-side solution — see *Honest limitations*.
+- **Script-blocking improvements** (issue #14): blocking now stays active after **Decline** (only **Accept** releases deferred scripts), the observer also watches `src` attribute changes (catches "append first, set src afterwards" injection), and blocking starts as early as the settings allow instead of waiting for `DOMContentLoaded`. A follow-up fix closes the two remaining gaps: e107 renders the settings JSON in the page **footer** (after this file), so the early start used to be a no-op on a real page load - the script now watches for the settings to appear and starts blocking mid-parse; and a stored **"declined"** choice now also (re)starts blocking on every page load and when it is stored, so declining no longer leaves later-injected scripts running. Scripts that already executed before the banner script loads still cannot be stopped by any client-side solution — see *Honest limitations*.
 - **Preference center: only "Save My Preferences" changes anything**: every time the modal opens, the category switches are re-synced with the choice that is actually stored and all accordions start collapsed. "Accept All" and "Decline" inside the modal now only flip the switches visually — closing via the X or an overlay click discards un-saved changes; the stored preference changes only when "Save My Preferences" is pressed. (If no choice has been made yet, closing the modal brings the banner back so the cookie settings stay accessible.)
 - **Equal-weight Accept/Decline buttons (GDPR / no dark patterns)**: in many countries you may not steer visitors towards a cookie choice, so in Bootstrap modes "Accept All" now uses the exact same style as "Decline" (outline button: `btn-outline-secondary` in Bootstrap 5, `btn-default` in Bootstrap 3) instead of the theme's primary colour. Only the preference center's "Save My Preferences" button keeps the primary emphasis. The "Plugin design" mode now follows the same pattern: Accept, Decline and Customize are identical outline buttons, and only "Save My Preferences" is a solid filled button.
-- **Admin placeholders for empty text fields**: the nine banner-text fields and the three category descriptions now show their translated default line as a greyed-out HTML `placeholder` (via `writeParms.placeholder`, current site language) when the field is empty. Placeholders are display-only — untouched fields still save empty, so language-following is preserved; typed text is stored as the field value and used on the front end.
+- **Admin placeholders for empty text fields**: the nine banner-text fields and the four category descriptions now show their translated default line as a greyed-out HTML `placeholder` (via `writeParms.placeholder`, current site language) when the field is empty. Placeholders are display-only — untouched fields still save empty, so language-following is preserved; typed text is stored as the field value and used on the front end.
 - **plugin.xml install defaults fixed + language-following restored**: text and category-description prefs previously shipped as literal `LAN_COOKIE_CONSENT_*` placeholder names, and older versions also seeded resolved default texts into them — both pinned the banner to one language (and showed placeholder names in the admin). Prefs now install empty and are never auto-seeded: an empty field always shows the translated default in the current site language. On existing installs, placeholder names and previously seeded default texts are removed automatically on the next admin visit (encoding-aware exact matching against the bundled language files; admin-written custom text is never touched).
 
 ### v1.x (legacy)

@@ -45,6 +45,7 @@ class cookie_consent_e_header
 			'necessary'  => self::parseCookieList(vartrue($prefs['cookiesNecessary'], '')),
 			'functional' => self::parseCookieList(vartrue($prefs['cookiesFunctional'], '')),
 			'analytics'  => self::parseCookieList(vartrue($prefs['cookiesAnalytics'], '')),
+			'marketing'  => self::parseCookieList(vartrue($prefs['cookiesMarketing'], '')),
 		);
 
 		// Privacy policy URL comes from e107 core's GDPR setting
@@ -86,6 +87,7 @@ class cookie_consent_e_header
 				'necessary'  => self::prefText($prefs, 'catNecessaryTitle', LAN_COOKIE_CONSENT_FRONT_20),
 				'functional' => self::prefText($prefs, 'catFunctionalTitle', LAN_COOKIE_CONSENT_FRONT_21),
 				'analytics'  => self::prefText($prefs, 'catAnalyticsTitle', LAN_COOKIE_CONSENT_FRONT_22),
+				'marketing'  => self::prefText($prefs, 'catMarketingTitle', LAN_COOKIE_CONSENT_FRONT_23),
 			),
 			// Category descriptions: fall back to the (translated) language
 			// strings when the pref is empty, so they follow the site language.
@@ -93,6 +95,7 @@ class cookie_consent_e_header
 				'necessary'  => self::prefText($prefs, 'catNecessaryDesc', LAN_COOKIE_CONSENT_FRONT_30),
 				'functional' => self::prefText($prefs, 'catFunctionalDesc', LAN_COOKIE_CONSENT_FRONT_31),
 				'analytics'  => self::prefText($prefs, 'catAnalyticsDesc', LAN_COOKIE_CONSENT_FRONT_32),
+				'marketing'  => self::prefText($prefs, 'catMarketingDesc', LAN_COOKIE_CONSENT_FRONT_34),
 			),
 			'cookies'            => $cookies,
 			'privacyLink'        => $privacyLink !== '' ? $privacyLink : null,
@@ -101,6 +104,9 @@ class cookie_consent_e_header
 			'theme'              => vartrue($prefs['theme'], 'light'),
 			'expiryDays'         => (int) vartrue($prefs['expiryDays'], 180),
 			'blockScripts'       => (int) vartrue($prefs['blockScripts'], 0),
+			'blockEmbeds'        => (int) vartrue($prefs['blockEmbeds'], 1),
+			'embedNote'          => LAN_COOKIE_CONSENT_FRONT_35,
+			'embedPlaceholder'   => LAN_COOKIE_CONSENT_FRONT_36,
 			'allowedHosts'       => vartrue($prefs['allowedHosts'], ''),
 		);
 

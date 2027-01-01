@@ -22,6 +22,7 @@ define("LAN_COOKIE_CONSENT_FRONT_13", "Žádné cookies k zobrazení.");
 define("LAN_COOKIE_CONSENT_FRONT_20", "Nezbytné");
 define("LAN_COOKIE_CONSENT_FRONT_21", "Funkční");
 define("LAN_COOKIE_CONSENT_FRONT_22", "Analytické");
+define("LAN_COOKIE_CONSENT_FRONT_23", "Marketing");
 
 // Category descriptions (defaults; admins can override per category in the
 // admin under Cookie Lists). These follow the site language.
@@ -32,3 +33,6 @@ define("LAN_COOKIE_CONSENT_FRONT_32", "Analytické cookies pomáhají pochopit, 
 // Label for the privacy policy link shown in the banner and preference center
 // (URL comes from the e107 core GDPR "Privacy Policy" URL).
 define("LAN_COOKIE_CONSENT_FRONT_33", "Zásady ochrany osobních údajů");
+define("LAN_COOKIE_CONSENT_FRONT_34", "Marketingové soubory cookie se používají ke sledování návštěvníků napříc weby. Jejich cílem je zobrazovat reklamy, které jsou pro jednotlivého uživatele relevantní a poutavé, např. Facebook Pixel, Google Ads nebo vložená videa z YouTube.");
+define("LAN_COOKIE_CONSENT_FRONT_35", "Obsah třetích stran (videa z YouTube, mapy a podobně) zůstane zablokován, dokud nedáte souhlas: povolte jej přepínačem Marketing nebo kliknutím na náhradní box načtete jen jednu položku.");
+define("LAN_COOKIE_CONSENT_FRONT_36", "Obsah třetích stran je zablokován, dokud nedáte souhlas: kliknutím načtete tuto položku.");

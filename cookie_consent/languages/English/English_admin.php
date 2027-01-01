@@ -56,15 +56,32 @@ define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_OWN", "Plugin design (default)");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Necessary cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Functional cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytics cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketing cookies");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "One cookie per line, format: name | duration | description. Lines starting with # are comments. These are shown to visitors in the preference center (Customize button). Example: _ga | 1 year | Used by Google Analytics to distinguish users.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY", "Necessary — category description");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_FUNCTIONAL", "Functional — category description");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_ANALYTICS", "Analytics — category description");
+define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_MARKETING", "Marketing — category description");
 
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP", "Short explanation of this cookie category shown in the preference center. Leave empty to use the translated default description from the language file.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY", "Necessary cookies are required to enable the basic features of this site, such as providing secure log-in or adjusting your consent preferences. These cookies do not store any personally identifiable data.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL", "Functional cookies help perform certain functionalities like sharing the content of the website on social media platforms, collecting feedback, and other third-party features.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS", "Analytical cookies are used to understand how visitors interact with the website. These cookies help provide information on metrics such as the number of visitors, bounce rate, traffic source, etc.");
+define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_MARKETING", "Marketing cookies are used to track visitors across websites. The intention is to display ads that are relevant and engaging for the individual user, e.g. Facebook Pixel, Google Ads or embedded videos from YouTube.");
+
+// Cookie scan (Cookie Lists tab)
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_BUTTON", "Scan cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_TITLE", "Cookie scan");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_INTRO", "Cookies found in this browser for your site. Tick the cookies you want to add and choose their category - they are inserted into the matching cookie list below. Nothing is saved until you press Save.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE", "No cookies found for your site in this browser. Visit your site's pages first (and give consent where asked), then scan again.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_ADD", "Add to list");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Close");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Category");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Choose a category...");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "already listed");
+
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Block embedded content (YouTube, Maps, etc.) before consent");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Replaces third-party iframes (YouTube videos, Google Maps, etc.) with a neutral placeholder box until the visitor accepts. Visitors who declined can still click a box to load just that one piece of content. The allowed-hosts list above applies to embeds as well.");

@@ -72,7 +72,8 @@
 }
 
 .cc-consent-container .cc-notice-group > a,
-.cc-preference-center .cc-modal-policy-row > a {
+.cc-preference-center .cc-modal-policy-row > a,
+.cc-preference-center .cc-preference-content-wrapper > a {
 	color: var(--bs-primary, #0d6efd);
 }
 

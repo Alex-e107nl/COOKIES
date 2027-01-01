@@ -1,0 +1,183 @@
+/*!
+ * e107 Cookie Consent v2.2 - admin cookie scan styles.
+ * Admin-zone only; all classes are prefixed ccs- so they cannot collide with
+ * the admin theme or the front-end banner (which uses cc-).
+ */
+
+/* Scan button bar (inserted above the Cookie Lists tab content) */
+.ccs-bar {
+	margin: 0 0 14px;
+}
+
+.ccs-btn {
+	display: inline-block;
+	padding: 7px 16px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	color: #fff;
+	background: #1863dc;
+	border: 1px solid #1863dc;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.ccs-btn:hover {
+	background: #0e4fb8;
+	border-color: #0e4fb8;
+}
+
+/* Modal */
+.ccs-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.45);
+	z-index: 99999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ccs-modal {
+	background: #fff;
+	color: #212529;
+	border-radius: 6px;
+	width: 640px;
+	max-width: calc(100% - 32px);
+	max-height: 80vh;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+	font-size: 14px;
+	text-align: left;
+}
+
+.ccs-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 18px;
+	border-bottom: 1px solid #eee;
+}
+
+.ccs-title {
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.ccs-x {
+	background: none;
+	border: none;
+	font-size: 22px;
+	line-height: 1;
+	color: #555;
+	cursor: pointer;
+	padding: 0 4px;
+}
+
+.ccs-body {
+	padding: 14px 18px;
+	overflow-y: auto;
+}
+
+.ccs-intro {
+	margin: 0 0 12px;
+	color: #555;
+}
+
+.ccs-none {
+	margin: 0;
+	color: #555;
+}
+
+.ccs-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 9px 0;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.ccs-row:last-child {
+	border-bottom: none;
+}
+
+.ccs-row input[type="checkbox"] {
+	margin-top: 3px;
+	flex: 0 0 auto;
+}
+
+.ccs-info {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.ccs-name {
+	font-family: Consolas, Menlo, monospace, monospace;
+	font-weight: 600;
+	word-break: break-all;
+}
+
+.ccs-meta {
+	color: #777;
+	font-size: 12px;
+	margin-top: 2px;
+}
+
+/* The dropdown also carries the theme's own form-control class (the same one
+   e107's selects use), so it looks native; this only constrains the width. */
+.ccs-select {
+	flex: 0 0 auto;
+	max-width: 190px;
+	width: auto;
+}
+
+/* Short explanation shown left of the Scan button, in the settings-table row */
+.ccs-desc {
+	color: #666;
+	font-size: 12.5px;
+	line-height: 1.5;
+	margin-top: 4px;
+	max-width: 460px;
+}
+
+.ccs-foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 18px;
+	border-top: 1px solid #eee;
+}
+
+.ccs-add {
+	padding: 7px 16px;
+	font-size: 14px;
+	font-weight: 500;
+	color: #fff;
+	background: #1863dc;
+	border: 1px solid #1863dc;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.ccs-add:hover {
+	background: #0e4fb8;
+	border-color: #0e4fb8;
+}
+
+.ccs-close {
+	padding: 7px 16px;
+	font-size: 14px;
+	color: #333;
+	background: #fff;
+	border: 1px solid #ccc;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.ccs-close:hover {
+	background: #f5f5f5;
+}

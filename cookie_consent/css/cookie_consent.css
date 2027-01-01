@@ -607,3 +607,31 @@
 		transition: none;
 	}
 }
+
+/* Parked third-party embed (click-to-load placeholder). ALWAYS a dark box
+   with light text (painted by the JS): visible and readable on light AND
+   dark themes alike - no theme detection, works everywhere. */
+iframe.cc-embed-pending {
+	background: #565e64;
+	border: 1px dashed #868e96;
+	border-radius: 6px;
+	cursor: pointer;
+	min-height: 120px;
+}
+
+iframe.cc-embed-pending:hover {
+	background: #616971;
+	border-color: #9aa1a8;
+}
+
+/* Note in the preference center while third-party embeds are blocked */
+.cc-embed-note {
+	margin: 8px 0 0;
+	padding: 8px 12px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #5b6470;
+	background: #f6f8fa;
+	border-left: 3px solid #c3c9d2;
+	border-radius: 4px;
+}

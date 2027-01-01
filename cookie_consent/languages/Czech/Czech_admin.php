@@ -56,15 +56,32 @@ define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_OWN", "Vzhled pluginu (výchozí)");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Nezbytné cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Funkční cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytické cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketingové cookies");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Jedna cookie na řádek ve formátu: název | platnost | popis. Řádky začínající znakem # jsou komentáře. Seznam se zobrazí návštěvníkům v centru nastavení (tlačítko Přizpůsobit). Příklad: _ga | 1 rok | Google Analytics pomocí ní rozlišuje návštěvníky.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY", "Nezbytné — popis kategorie");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_FUNCTIONAL", "Funkční — popis kategorie");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_ANALYTICS", "Analytické — popis kategorie");
+define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_MARKETING", "Marketing — popis kategorie");
 
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP", "Krátké vysvětlení kategorie v centru nastavení. Pokud pole necháte prázdné, použije se přeložený výchozí popis z jazykového souboru.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY", "Nezbytné cookies zajišťují základní funkce tohoto webu, například bezpečné přihlášení nebo úpravu nastavení souhlasu. Tyto cookies neukládají žádné osobní údaje.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL", "Funkční cookies pomáhají provádět některé funkce, například sdílení obsahu webu na sociálních sítích, sběr zpětné vazby a další funkce třetích stran.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS", "Analytické cookies pomáhají pochopit, jak návštěvníci web používají. Poskytují informace o počtu návštěvníků, míře okamžitého opuštění, zdroji návštěvnosti a podobně.");
+define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_MARKETING", "Marketingové soubory cookie se používají ke sledování návštěvníků napříc weby. Jejich cílem je zobrazovat reklamy, které jsou pro jednotlivého uživatele relevantní a poutavé, např. Facebook Pixel, Google Ads nebo vložená videa z YouTube.");
+
+// Cookie scan (Cookie Lists tab)
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_BUTTON", "Skenovat cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_TITLE", "Kontrola cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_INTRO", "V tomto prohlíželi nalezené cookies pro vaše stránky. Zaškrtněte cookies, které chcete přidat, a vyberte jejich kategorii - budou vloženy do příslušného seznamu cookie níže. Dokud nestisknete Uložit, nic se neuloží.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE", "V tomto prohlíželi nebyly nalezeny žádné cookies pro vaše stránky. Nejprve navštivte stránky svého webu (a kde je vyžadáno, udělte souhlas) a pak skenujte znova.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_ADD", "Přidat do seznamu");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Zavřít");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Kategorie");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Vyberte kategorii...");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "již v seznamu");
+
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Blokovat vložený obsah (YouTube, Maps apod.) do udělení souhlasu");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Nahrazuje iframe z cizích domén (videa z YouTube, Google Maps apod.) neutrálním náhradním boxem, dokud návštěvník neposkytne souhlas. Návštěvníci, kteří odmítnou, mohou na box kliknout a načíst tak jen tento konkrétní obsah. Stejný seznam povolených domén výše platí i pro vložený obsah.");

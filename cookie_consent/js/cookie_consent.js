@@ -1,5 +1,5 @@
 /*!
- * e107 Cookie Consent v2.1
+ * e107 Cookie Consent v2.2
  * Self-contained cookie consent banner for the e107 CMS "Cookie Consent" plugin.
  * No external libraries, no jQuery, no CDN — everything ships with the plugin.
  *
@@ -44,11 +44,17 @@
 		return !!parseInt(refreshSettings().blockScripts, 10);
 	}
 
+	function isBlockEmbedsEnabled()
+	{
+		return !!parseInt(refreshSettings().blockEmbeds, 10);
+	}
+
 	/* Cookie categories shown in the preference center. */
 	var CATEGORIES = [
 		{slug: 'necessary', necessary: true},
 		{slug: 'functional', necessary: false},
-		{slug: 'analytics', necessary: false}
+		{slug: 'analytics', necessary: false},
+		{slug: 'marketing', necessary: false}
 	];
 
 	/* --------------------------------------------------------------------- */
@@ -134,7 +140,7 @@
 	}
 
 	/* --------------------------------------------------------------------- */
-	/* Best-effort third-party script blocking                                */
+	/* Best-effort third-party script and embed blocking                                */
 	/* --------------------------------------------------------------------- */
 
 	function allowedHosts()
@@ -155,9 +161,10 @@
 		return list;
 	}
 
-	function shouldDefer(src)
+	/* True when src points at a third-party host that is NOT whitelisted. */
+	function isThirdParty(src)
 	{
-		if (!isBlockScriptsEnabled() || !src)
+		if (!src)
 		{
 			return false;
 		}
@@ -166,9 +173,10 @@
 		{
 			var url = new URL(src, window.location.href);
 
-			if (url.protocol === 'data:' || url.origin === window.location.origin)
+			// about: = our own parked placeholders; data: = inline content
+			if (url.protocol === 'data:' || url.protocol === 'about:' || url.origin === window.location.origin)
 			{
-				return false; // same-origin scripts always run
+				return false;
 			}
 
 			var hostname = url.hostname.toLowerCase();
@@ -190,6 +198,16 @@
 		}
 	}
 
+	function shouldDefer(src)
+	{
+		return isBlockScriptsEnabled() && isThirdParty(src);
+	}
+
+	function shouldDeferEmbed(src)
+	{
+		return isBlockEmbedsEnabled() && isThirdParty(src);
+	}
+
 	function deferScript(el)
 	{
 		if (!el || el.tagName !== 'SCRIPT' || !el.src || el.getAttribute('data-cc-src'))
@@ -200,6 +218,229 @@
 		el.setAttribute('data-cc-src', el.src);
 		el.type = 'text/plain'; // neutralises execution
 		el.removeAttribute('src');
+	}
+
+	function deferIframe(el)
+	{
+		if (!el || el.tagName !== 'IFRAME' || !el.src || el.getAttribute('data-cc-src') || el.getAttribute('data-cc-loaded'))
+		{
+			return;
+		}
+
+		el.setAttribute('data-cc-src', el.src);
+
+		// Navigating to about:blank CANCELS an in-flight load: a parser-inserted
+		// iframe starts fetching its src long before the settings arrive, and
+		// removeAttribute('src') alone does NOT stop it — the third-party
+		// document would then paint over the placeholder (the "light square").
+		try
+		{
+			el.src = 'about:blank';
+		}
+		catch (e)
+		{
+			el.removeAttribute('src');
+		}
+
+		if (el.classList)
+		{
+			el.classList.add('cc-embed-pending');
+		}
+		armEmbedClick(el);
+	}
+
+	/* Load one parked embed (click-to-load). No-op when nothing is parked. */
+	function loadEmbed(el)
+	{
+		var src = el.getAttribute('data-cc-src');
+		if (!src)
+		{
+			return;
+		}
+		el.removeAttribute('data-cc-src');
+		el.setAttribute('data-cc-loaded', '1');
+		if (el.classList)
+		{
+			el.classList.remove('cc-embed-pending');
+		}
+		el.src = src;
+	}
+
+	/*
+	 * A click inside a src-less iframe happens in the iframe's OWN about:blank
+	 * document, so a click listener on the parent document never sees it. Arm a
+	 * listener on the blank document instead (same-origin, always reachable).
+	 */
+	function armEmbedClick(el, tries)
+	{
+		/*
+		 * Painting/click-arming must always target the CURRENT blank document:
+		 * when the browser commits the initial about:blank document it can
+		 * REPLACE the Document object, killing listeners attached to an older
+		 * reference (symptom: text visible only after a reload). The reliable
+		 * signal is the IFRAME ELEMENT's own "load" event - it fires in the
+		 * PARENT document whenever its content (re)loads, including the
+		 * about:blank commit - so we re-fetch contentDocument on every arm.
+		 */
+		var arm = function ()
+		{
+			var cd = null;
+
+			try
+			{
+				cd = el.contentDocument || (el.contentWindow ? el.contentWindow.document : null);
+			}
+			catch (e)
+			{
+				cd = null;
+			}
+
+			if (!cd || !cd.addEventListener)
+			{
+				return false;
+			}
+
+			if (cd.documentElement && cd.documentElement.style)
+			{
+				cd.documentElement.style.cursor = 'pointer'; // the blank doc paints its own cursor
+			}
+
+			paintEmbedPlaceholder(cd); // idempotent
+
+			if (!cd.ccArmed) // never double-arm the same document
+			{
+				cd.ccArmed = true;
+				cd.addEventListener('click', function ()
+				{
+					loadEmbed(el);
+				}, true);
+
+				// Hover feedback INSIDE the blank document: once the blank
+				// document paints, the element's own :hover CSS can no longer
+				// be seen, so mirror it here (slate -> lighter slate).
+				cd.addEventListener('mouseover', function ()
+				{
+					var b = cd.ccPaintedBody || cd.body;
+					if (b && b.style)
+					{
+						b.style.background = '#616971';
+					}
+				}, true);
+				cd.addEventListener('mouseout', function ()
+				{
+					var b = cd.ccPaintedBody || cd.body;
+					if (b && b.style)
+					{
+						b.style.background = '#565e64';
+					}
+				}, true);
+			}
+
+			return true;
+		};
+
+		// Re-arm on every (re)load of the blank document - registered once.
+		if (el.addEventListener && !(el.getAttribute && el.getAttribute('data-cc-load-armed')))
+		{
+			if (el.setAttribute)
+			{
+				el.setAttribute('data-cc-load-armed', '1');
+			}
+			el.addEventListener('load', arm);
+		}
+
+		if (!arm() && (tries || 0) < 20 && window.setTimeout)
+		{
+			// Document not reachable yet and no load event to wait for:
+			// retry briefly, only while this iframe is still parked.
+			window.setTimeout(function ()
+			{
+				if (el.getAttribute && el.getAttribute('data-cc-src'))
+				{
+					armEmbedClick(el, (tries || 0) + 1);
+				}
+			}, 50);
+		}
+	}
+
+	/*
+	 * Paint a short explanation into the parked iframe's blank document, so a
+	 * visitor never sees an unexplained grey square ("the website does not
+	 * work"). Pure inline styles: the blank document has no access to the
+	 * page stylesheet. Cosmetic only - failures are ignored.
+	 */
+	function paintEmbedPlaceholder(cd)
+	{
+		try
+		{
+			var text = settings.embedPlaceholder || '';
+			if (!text || !cd.createElement)
+			{
+				return;
+			}
+
+			if (cd.documentElement && cd.documentElement.style)
+			{
+				cd.documentElement.style.height = '100%';
+				cd.documentElement.style.margin = '0';
+				// Paint the slate background INTO the blank document itself:
+				// a committed about:blank document can paint an opaque canvas
+				// over the iframe element's CSS background, so relying on the
+				// element alone can leave a white/light box.
+				cd.documentElement.style.background = '#565e64';
+			}
+
+			var body = cd.body;
+			if (!body)
+			{
+				body = cd.createElement('body');
+				if (cd.documentElement && cd.documentElement.appendChild)
+				{
+					cd.documentElement.appendChild(body);
+				}
+			}
+			if (!body || !body.style || !body.appendChild)
+			{
+				return;
+			}
+
+			// Idempotent: armEmbedClick repaints on the blank document's load
+			// events (an early paint can be wiped by the async commit) - skip
+			// when the message is already in place.
+			if (body.getAttribute && body.getAttribute('data-cc-painted'))
+			{
+				return;
+			}
+
+			body.style.height = '100%';
+			body.style.margin = '0';
+			body.style.background = '#565e64'; // same slate as the element CSS (see cookie_consent.css)
+			body.style.boxSizing = 'border-box';
+			body.style.display = 'flex';
+			body.style.alignItems = 'center';
+			body.style.justifyContent = 'center';
+			body.style.padding = '12px';
+			body.style.font = '13px/1.5 Arial, Helvetica, sans-serif';
+			body.style.color = '#f1f3f5'; // light text: the box is ALWAYS a muted dark grey (see cookie_consent.css)
+			body.style.textAlign = 'center';
+
+			var msg = cd.createElement('div');
+			msg.textContent = text; // textContent: no HTML injection
+			body.appendChild(msg);
+
+			if (body.setAttribute)
+			{
+				body.setAttribute('data-cc-painted', '1');
+			}
+
+			// Keep a direct reference: the hover listeners below target this
+			// body even if cd.body is not (yet) reflected on the document.
+			cd.ccPaintedBody = body;
+		}
+		catch (e)
+		{
+			/* cosmetic only */
+		}
 	}
 
 	// Guard so the attribute observer below does not re-defer scripts that
@@ -219,6 +460,22 @@
 			el.removeAttribute('data-cc-src');
 			el.type = '';
 			el.src = src; // re-inserted into the document flow on next tick if already in DOM
+		}
+
+		// Parked third-party embeds are released too (visitor accepted).
+		var frames = document.querySelectorAll('iframe[data-cc-src]');
+
+		for (var j = 0; j < frames.length; j++)
+		{
+			var fr = frames[j];
+			var fsrc = fr.getAttribute('data-cc-src');
+			fr.setAttribute('data-cc-loaded', '1'); // never re-defer after acceptance
+			fr.removeAttribute('data-cc-src');
+			if (fr.classList)
+			{
+				fr.classList.remove('cc-embed-pending');
+			}
+			fr.src = fsrc;
 		}
 
 		// Keep the guard until after the observer microtask triggered by
@@ -247,9 +504,22 @@
 		return !consent || consent.choice !== 'accepted';
 	}
 
+	/* Same consent rule as blockingActive(), but for third-party embeds. */
+	function embedsBlockingActive()
+	{
+		if (!isBlockEmbedsEnabled())
+		{
+			return false;
+		}
+
+		var consent = readConsent();
+
+		return !consent || consent.choice !== 'accepted';
+	}
+
 	function scanAndDefer(root)
 	{
-		if (!blockingActive())
+		if (!blockingActive() && !embedsBlockingActive())
 		{
 			return;
 		}
@@ -261,6 +531,16 @@
 			if (shouldDefer(scripts[i].src))
 			{
 				deferScript(scripts[i]);
+			}
+		}
+
+		var frames = (root && root.querySelectorAll) ? root.querySelectorAll('iframe[src]') : [];
+
+		for (var j = 0; j < frames.length; j++)
+		{
+			if (shouldDeferEmbed(frames[j].src))
+			{
+				deferIframe(frames[j]);
 			}
 		}
 	}
@@ -277,24 +557,38 @@
 
 		scanAndDefer(document);
 
-		if (!isBlockScriptsEnabled() || !window.MutationObserver)
+		if ((!isBlockScriptsEnabled() && !isBlockEmbedsEnabled()) || !window.MutationObserver)
 		{
 			return;
 		}
 
 		var observer = new MutationObserver(function (mutations)
 		{
+			// Accepted or disabled: nothing may be deferred anymore (issue #14).
+			if (!blockingActive() && !embedsBlockingActive())
+			{
+				return;
+			}
+
 			mutations.forEach(function (mutation)
 			{
 				if (mutation.type === 'attributes')
 				{
-					// Catches "append first, set src afterwards" script injection
-					// (issue #14). Skipped while releasing, so scripts released
+					// Catches "append first, set src afterwards" injection (issue
+					// #14). Skipped while releasing, so scripts/embeds released
 					// after an "accepted" choice are not deferred again.
 					var t = mutation.target;
-					if (!isReleasing && t && t.tagName === 'SCRIPT' && t.src && !t.getAttribute('data-cc-src') && shouldDefer(t.src))
+					if (isReleasing || !t || !t.src || t.getAttribute('data-cc-src'))
+					{
+						return;
+					}
+					if (t.tagName === 'SCRIPT' && shouldDefer(t.src))
 					{
 						deferScript(t);
+					}
+					else if (t.tagName === 'IFRAME' && !t.getAttribute('data-cc-loaded') && shouldDeferEmbed(t.src))
+					{
+						deferIframe(t);
 					}
 					return;
 				}
@@ -310,12 +604,82 @@
 					{
 						deferScript(node);
 					}
+					else if (node.tagName === 'IFRAME' && shouldDeferEmbed(node.src))
+					{
+						deferIframe(node);
+					}
 					scanAndDefer(node);
 				}
 			});
 		});
 
 		observer.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['src']});
+	}
+
+	/*
+	 * Click-to-load for parked embeds: an explicit click on the placeholder
+	 * counts as per-content consent for that single item only - it is never
+	 * released automatically, and other embeds stay parked. Fallback for the
+	 * (rare) case where the blank document could not be armed above.
+	 */
+	document.addEventListener('click', function (ev)
+	{
+		var node = ev.target;
+
+		while (node && node !== document)
+		{
+			if (node.tagName === 'IFRAME' && node.getAttribute('data-cc-src'))
+			{
+				loadEmbed(node);
+				return;
+			}
+			node = node.parentNode;
+		}
+	});
+
+	/*
+	 * Settings-availability watcher (issue #14). e107 renders the settings JSON
+	 * in the page FOOTER, while this file runs in the page HEADER - so when the
+	 * file parses, isBlockScriptsEnabled() is still false and the early start
+	 * below does nothing. Poll (cheap: ~20 checks over the first second) until
+	 * the settings land, then start the MutationObserver while the page is
+	 * still parsing instead of waiting for DOMContentLoaded - by then the
+	 * browser has already executed every script above this file.
+	 */
+	function settingsAvailable()
+	{
+		return !!(window.e107 && window.e107.settings && window.e107.settings.cookie_consent);
+	}
+
+	function startBlockingWhenReady()
+	{
+		if (settingsAvailable())
+		{
+			if (isBlockScriptsEnabled() || isBlockEmbedsEnabled())
+			{
+				initScriptBlocking();
+			}
+			return;
+		}
+
+		if (!window.setInterval) // no timers: init() at DOMContentLoaded is the fallback
+		{
+			return;
+		}
+
+		var tries = 0;
+		var watcher = window.setInterval(function ()
+		{
+			tries++;
+			if (settingsAvailable() || tries > 600) // give up after ~30 s
+			{
+				window.clearInterval(watcher);
+				if (isBlockScriptsEnabled() || isBlockEmbedsEnabled())
+				{
+					initScriptBlocking();
+				}
+			}
+		}, 50);
 	}
 
 	/* --------------------------------------------------------------------- */
@@ -424,6 +788,9 @@
 	var modal = null;
 	var overlay = null;
 	var revisitBtn = null;
+	// Note about blocked embeds in the preference center; visibility is
+	// re-evaluated on every open by syncModalState().
+	var embedNoteEl = null;
 	// Live references to the optional categories' switch/accordion/label,
 	// filled in by buildModal() and used by syncModalState().
 	var optionalControls = [];
@@ -680,17 +1047,35 @@
 		// Body
 		var bodyWrap = el('div', 'cc-preference-body-wrapper');
 
-		if (settings.modalMessage)
+		if (settings.modalMessage && settings.privacyLink)
 		{
-			bodyWrap.appendChild(el('div', 'cc-preference-content-wrapper', settings.modalMessage));
+			// Privacy link appended INLINE to the end of the message — no
+			// separate row, no extra vertical space in the preference center.
+			var msgWrap = el('div', 'cc-preference-content-wrapper');
+			msgWrap.appendChild(el('span', '', settings.modalMessage + ' '));
+			msgWrap.appendChild(buildPolicyLink());
+			bodyWrap.appendChild(msgWrap);
+		}
+		else
+		{
+			if (settings.modalMessage)
+			{
+				bodyWrap.appendChild(el('div', 'cc-preference-content-wrapper', settings.modalMessage));
+			}
+
+			if (settings.privacyLink)
+			{
+				var policyRow = el('div', 'cc-modal-policy-row');
+				policyRow.appendChild(buildPolicyLink());
+				bodyWrap.appendChild(policyRow);
+			}
 		}
 
-		if (settings.privacyLink)
-		{
-			var policyRow = el('div', 'cc-modal-policy-row');
-			policyRow.appendChild(buildPolicyLink());
-			bodyWrap.appendChild(policyRow);
-		}
+		// Explains the Marketing toggle AND the click-to-load placeholders in
+		// one line. Always built; syncModalState() fills the text and toggles
+		// visibility on every open (only shown while embeds are blocked).
+		embedNoteEl = el('p', 'cc-embed-note', '');
+		bodyWrap.appendChild(embedNoteEl);
 
 		bodyWrap.appendChild(el('div', 'cc-horizontal-separator'));
 
@@ -876,12 +1261,21 @@
 	 */
 	function syncModalState()
 	{
+		refreshSettings(); // settings may have arrived after the modal was built
+
 		optionalControls.forEach(function (control)
 		{
 			control.checkbox.checked = categoryConsent(control.slug);
 			control.acc.classList.remove('cc-accordion-active');
 			control.catBtn.setAttribute('aria-expanded', 'false');
 		});
+
+		if (embedNoteEl)
+		{
+			var noteText = (settings.embedNote && embedsBlockingActive()) ? settings.embedNote : '';
+			embedNoteEl.textContent = noteText;
+			embedNoteEl.style.display = noteText ? '' : 'none';
+		}
 	}
 
 	/* Escape closes the preference center, same as the X button. */
@@ -957,6 +1351,13 @@
 		hideBanner();
 		closeModal();
 		showRevisitButton(); // always allow changing the mind later
+
+		if (choice !== 'accepted')
+		{
+			// Make sure blocking is live the moment a "declined" choice is
+			// stored, even if the early start never ran (issue #14).
+			initScriptBlocking();
+		}
 	}
 
 	/* --------------------------------------------------------------------- */
@@ -991,21 +1392,24 @@
 		else
 		{
 			document.documentElement.setAttribute('data-cookie-consent', 'pending');
-			initScriptBlocking();
 			showBanner();
 		}
+
+		// Blocking starts regardless of a stored choice (issue #14): it stays
+		// active while there is no choice OR the stored choice is "declined" -
+		// a declined visitor's page must keep deferring newly injected scripts.
+		initScriptBlocking();
+
 	}
 
-	// Start script blocking as early as possible (issue #14): when the settings
-	// are already injected before this file loads, the MutationObserver is live
-	// while the page is still parsing, instead of waiting for DOMContentLoaded.
-	// init() below remains the fallback and builds the banner. Note: scripts
-	// that already executed before this file loads cannot be stopped - the
-	// blocking is best-effort by design (see README).
-	if (isBlockScriptsEnabled())
-	{
-		initScriptBlocking();
-	}
+	// Start script blocking as early as possible (issue #14). The settings JSON
+	// is rendered by e107 in the page footer, i.e. AFTER this file, so on a real
+	// page load they are not available yet here: startBlockingWhenReady() waits
+	// for them (polling) and starts the MutationObserver while the page is still
+	// parsing. init() at DOMContentLoaded remains a fallback and builds the
+	// banner. Note: scripts that already executed before this file loads cannot
+	// be stopped - the blocking is best-effort by design (see README).
+	startBlockingWhenReady();
 
 	if (document.readyState === 'loading')
 	{

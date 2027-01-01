@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<e107Plugin name="Cookie Consent" lan="LAN_PLUGIN_COOKIE_CONSENT_NAME" version="2.2" date="2026-12-30" compatibility="2.3.13" installRequired="true">
+<e107Plugin name="Cookie Consent" lan="LAN_PLUGIN_COOKIE_CONSENT_NAME" version="2.3" date="2027-01-01" compatibility="2.3.13" installRequired="true">
 	<author name="Alex-e107nl" url="https://e107.nl" email="info@e107.nl" />
 	<summary lan="LAN_PLUGIN_COOKIE_CONSENT_SUMMARY">GDPR-compliant cookie consent banner — fully local, no external libraries.</summary>
 	<description lan="LAN_PLUGIN_COOKIE_CONSENT_DESCRIPTION">A lightweight, self-contained cookie consent banner for e107 with a CookieYes-style box design and preference center. Bundled vanilla JavaScript and CSS (no CDN, no third-party libraries). Stores the visitor's choice in localStorage so no cookies are set before consent, shows viewable per-category cookie lists, and optionally blocks third-party scripts until consent.</description>
@@ -26,6 +26,7 @@
 		<pref name="revisitTitle"></pref>
 		<pref name="expiryDays">180</pref>
 		<pref name="blockScripts">0</pref>
+		<pref name="blockEmbeds">1</pref>
 		<pref name="allowedHosts"></pref>
 		<pref name="cssStyle">own</pref>
 		<pref name="cookiesNecessary"># One cookie per line:  name | duration | description
@@ -37,5 +38,7 @@ e107_tzOffset | session | Remembers the user's timezone offset setting.</pref>
 		<pref name="catFunctionalDesc"></pref>
 		<pref name="cookiesAnalytics"># One cookie per line:  name | duration | description</pref>
 		<pref name="catAnalyticsDesc"></pref>
+		<pref name="cookiesMarketing"># One cookie per line:  name | duration | description</pref>
+		<pref name="catMarketingDesc"></pref>
 	</pluginPrefs>
 </e107Plugin>

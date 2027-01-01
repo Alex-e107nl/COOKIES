@@ -56,15 +56,32 @@ define("LAN_COOKIE_CONSENT_ADMIN_CSSSTYLE_OWN", "Pluginontwerp (standaard)");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Noodzakelijke cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Functionele cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytische cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketingcookies");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Eén cookie per regel, opmaak: naam | looptijd | beschrijving. Regels die met # beginnen zijn commentaar. Deze worden aan bezoekers getoond in het voorkeurenencentrum (knop Aanpassen). Voorbeeld: _ga | 1 jaar | Gebruikt door Google Analytics om bezoekers te onderscheiden.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY", "Noodzakelijk — categoriebeschrijving");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_FUNCTIONAL", "Functioneel — categoriebeschrijving");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_ANALYTICS", "Analytisch — categoriebeschrijving");
+define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_MARKETING", "Marketing — categoriebeschrijving");
 
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP", "Korte uitleg over deze cookiecategorie, getoond in het voorkeurenencentrum. Laat leeg om de vertaalde standaardbeschrijving uit het taalbestand te gebruiken.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY", "Noodzakelijke cookies zijn vereist om de basisfuncties van deze site mogelijk te maken, zoals het veilig inloggen of het aanpassen van je cookiekeuzes. Deze cookies slaan geen persoonlijk identificeerbare gegevens op.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL", "Functionele cookies helpen bepaalde functies uit te voeren, zoals het delen van inhoud van de website op socialmediaplatforms, het verzamelen van feedback en andere functies van derden.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS", "Analytische cookies worden gebruikt om te begrijpen hoe bezoekers met de website omgaan. Deze cookies helpen informatie te verschaffen over statistieken zoals het aantal bezoekers, het percentage afhaakbeurten en de verkeersbron.");
+define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_MARKETING", "Marketingcookies worden gebruikt om bezoekers op verschillende websites te volgen. Het doel is om advertenties te tonen die relevant en boeiend zijn voor de individuele gebruiker, zoals Facebook Pixel, Google Ads of ingebedde video's van YouTube.");
+
+// Cookie scan (Cookie Lists tab)
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_BUTTON", "Cookies scannen");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_TITLE", "Cookiescan");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_INTRO", "Cookies gevonden in deze browser voor jouw site. Vink de cookies aan die je wilt toevoegen en kies hun categorie - ze worden onderaan in de juiste cookielijst geplaatst. Er wordt niets opgeslagen totdat je op Opslaan drukt.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE", "Geen cookies gevonden voor jouw site in deze browser. Bezoek eerst de pagina's van je site (en geef waar gevraagd toestemming), en scan daarna opnieuw.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_ADD", "Toevoegen aan lijst");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Sluiten");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Categorie");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Kies een categorie...");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "staat al in de lijst");
+
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Ingebedde inhoud (YouTube, Maps, etc.) blokkeren tot toestemming");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Vervangt third-party iframes (YouTube-video's, Google Maps, etc.) door een neutrale placeholder-box totdat de bezoeker accepteert. Bezoekers die weigeren kunnen alsnog op een box klikken om slechts dat ene onderdeel te laden. De hierboven staande lijst met toegestane hosts geldt ook voor embeds.");
