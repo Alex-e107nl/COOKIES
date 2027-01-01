@@ -76,14 +76,14 @@ define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_MARKETING", "Marketingové cookies
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_BUTTON", "Skontrolovať cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_TITLE", "Kontrola cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_INTRO", "V tomto prehliadači nájdené cookies pre vaše stránky. Zaškrtnite cookies, ktoré chcete pridať, a vyberte ich kategóriu - budú vložené do príslušného zoznamu cookie nižšie. Kým nestlačíte Uložiť, nič sa neuloží.");
-define("LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE", "V tomto prehliadači sa nenašli žiadne cookies pre vaše stránky. Najprv navštívte stránky svojho webu (a kde je vyžiadané, udelajte súhlas) a potom skontrolujte znova.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE", "V tomto prehliadači sa nenašli žiadne cookies pre vaše stránky. Najprv navštívte stránky svojho webu (a kde je to vyžadované, udeľte súhlas) a potom skontrolujte znova.");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_ADD", "Pridať do zoznamu");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Zavrieť");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Kategória");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Vyberte kategóriu...");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "už v zozname");
 
-define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Blokovovať vložený obsah (YouTube, Maps a pod.) do udelenia súhlasu");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Blokovať vložený obsah (YouTube, Maps a pod.) do udelenia súhlasu");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Nahrádza iframe z cudzích domén (videá z YouTube, Google Maps a pod.) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Návštevníci, ktorí odmietnu, môžu na box kliknuť a načítať tak len tento konkrétny obsah. Rovnaký zoznam povolených domén vyššie platí aj pre vložený obsah.");
-define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Blokovovať externé obrázky");
-define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Nahrádza obrázky načítané z iných webov (vrátane 1px sledovacích pixelov) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Obrázky patria na funkčný obsah. Platí aj zoznam povolených hostiteľov.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Blokovať externé obrázky");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Nahrádza obrázky načítané z iných webov (vrátane 1px sledovacích pixelov) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Obrázky patria do funkčného obsahu. Platí aj zoznam povolených hostiteľov.");
