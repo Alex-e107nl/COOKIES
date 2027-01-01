@@ -1082,6 +1082,7 @@
 
 		if (banner && banner.parentNode)
 		{
+			banner.classList.add('cc-visible'); // hideBanner() may have removed it
 			return;
 		}
 
