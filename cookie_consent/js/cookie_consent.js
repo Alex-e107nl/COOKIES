@@ -49,6 +49,11 @@
 		return !!parseInt(refreshSettings().blockEmbeds, 10);
 	}
 
+	function isBlockImagesEnabled()
+	{
+		return !!parseInt(refreshSettings().blockImages, 10);
+	}
+
 	/* Cookie categories shown in the preference center. */
 	var CATEGORIES = [
 		{slug: 'necessary', necessary: true},
@@ -127,6 +132,10 @@
 		{
 			releaseDeferredScripts();
 		}
+
+		// Per-category independence: re-park content whose category just went
+		// OFF, even if it was released earlier in this page session.
+		syncReleasedToCategories();
 	}
 
 	function categoryConsent(slug)
@@ -140,7 +149,7 @@
 	}
 
 	/* --------------------------------------------------------------------- */
-	/* Best-effort third-party script and embed blocking                                */
+	/* Best-effort third-party script, embed and image blocking                                */
 	/* --------------------------------------------------------------------- */
 
 	function allowedHosts()
@@ -208,6 +217,11 @@
 		return isBlockEmbedsEnabled() && isThirdParty(src);
 	}
 
+	function shouldDeferImage(src)
+	{
+		return isBlockImagesEnabled() && isThirdParty(src);
+	}
+
 	function deferScript(el)
 	{
 		if (!el || el.tagName !== 'SCRIPT' || !el.src || el.getAttribute('data-cc-src'))
@@ -247,6 +261,59 @@
 			el.classList.add('cc-embed-pending');
 		}
 		armEmbedClick(el);
+	}
+
+	/* 1x1 transparent GIF data URI: same-origin inline data (no request).
+	   Neutralises a parked image the way about:blank neutralises an iframe. */
+	var TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+	/*
+	 * Park a third-party image: src moves to data-cc-src and a transparent
+	 * pixel takes its place (cancelling any in-flight load). Images that are
+	 * already invisible (display:none - most real tracking pixels) stay
+	 * invisible; small images get a small cross box, larger content images a
+	 * full dashed placeholder (styling in cookie_consent.css).
+	 */
+	function deferImg(el)
+	{
+		if (!el || el.tagName !== 'IMG' || !el.src || el.getAttribute('data-cc-src') || el.getAttribute('data-cc-loaded'))
+		{
+			return;
+		}
+
+		var hidden = false;
+		try
+		{
+			var view = el.ownerDocument && el.ownerDocument.defaultView;
+			hidden = !!(view && view.getComputedStyle && view.getComputedStyle(el).display === 'none');
+		}
+		catch (e)
+		{
+			hidden = false;
+		}
+
+		el.setAttribute('data-cc-src', el.src);
+
+		try
+		{
+			el.src = TRANSPARENT_PIXEL;
+		}
+		catch (e)
+		{
+			el.removeAttribute('src');
+		}
+
+		if (el.classList)
+		{
+			el.classList.add('cc-img-pending');
+
+			if (!hidden)
+			{
+				var w = parseInt(el.getAttribute('width'), 10) || el.offsetWidth || 0;
+				var h = parseInt(el.getAttribute('height'), 10) || el.offsetHeight || 0;
+				el.classList.add((w > 24 || h > 24) ? 'cc-img-big' : 'cc-img-tiny');
+			}
+		}
 	}
 
 	/* Load one parked embed (click-to-load). No-op when nothing is parked. */
@@ -462,20 +529,45 @@
 			el.src = src; // re-inserted into the document flow on next tick if already in DOM
 		}
 
-		// Parked third-party embeds are released too (visitor accepted).
-		var frames = document.querySelectorAll('iframe[data-cc-src]');
-
-		for (var j = 0; j < frames.length; j++)
+		// Parked third-party embeds are released too - but only when Marketing
+		// was actually agreed (per-category gate).
+		if (categoryAgreed('marketing'))
 		{
-			var fr = frames[j];
-			var fsrc = fr.getAttribute('data-cc-src');
-			fr.setAttribute('data-cc-loaded', '1'); // never re-defer after acceptance
-			fr.removeAttribute('data-cc-src');
-			if (fr.classList)
+			var frames = document.querySelectorAll('iframe[data-cc-src]');
+
+			for (var j = 0; j < frames.length; j++)
 			{
-				fr.classList.remove('cc-embed-pending');
+				var fr = frames[j];
+				var fsrc = fr.getAttribute('data-cc-src');
+				fr.setAttribute('data-cc-loaded', '1'); // never re-defer after acceptance
+				fr.removeAttribute('data-cc-src');
+				if (fr.classList)
+				{
+					fr.classList.remove('cc-embed-pending');
+				}
+				fr.src = fsrc;
 			}
-			fr.src = fsrc;
+		}
+
+		// Parked third-party images are released when Functional was agreed.
+		if (categoryAgreed('functional'))
+		{
+			var imgs = document.querySelectorAll('img[data-cc-src]');
+
+			for (var m = 0; m < imgs.length; m++)
+			{
+				var im = imgs[m];
+				var isrc = im.getAttribute('data-cc-src');
+				im.setAttribute('data-cc-loaded', '1'); // never re-defer after acceptance
+				im.removeAttribute('data-cc-src');
+				if (im.classList)
+				{
+					im.classList.remove('cc-img-pending');
+					im.classList.remove('cc-img-big');
+					im.classList.remove('cc-img-tiny');
+				}
+				im.src = isrc;
+			}
 		}
 
 		// Keep the guard until after the observer microtask triggered by
@@ -484,6 +576,38 @@
 		{
 			isReleasing = false;
 		}, 0);
+	}
+
+	/*
+	 * True per-category independence: when a category is turned OFF and saved,
+	 * content of that type that was already released earlier in this page
+	 * session is parked again (the release passes above handle the OFF -> ON
+	 * direction). Only elements WE released ourselves (data-cc-loaded) are
+	 * candidates - same-origin and whitelisted content is never touched.
+	 */
+	function syncReleasedToCategories()
+	{
+		if (isBlockEmbedsEnabled() && !categoryAgreed('marketing'))
+		{
+			var frames = document.querySelectorAll('iframe[data-cc-loaded]');
+
+			for (var i = 0; i < frames.length; i++)
+			{
+				frames[i].removeAttribute('data-cc-loaded');
+				deferIframe(frames[i]);
+			}
+		}
+
+		if (isBlockImagesEnabled() && !categoryAgreed('functional'))
+		{
+			var imgs = document.querySelectorAll('img[data-cc-loaded]');
+
+			for (var j = 0; j < imgs.length; j++)
+			{
+				imgs[j].removeAttribute('data-cc-loaded');
+				deferImg(imgs[j]);
+			}
+		}
 	}
 
 	/*
@@ -504,7 +628,32 @@
 		return !consent || consent.choice !== 'accepted';
 	}
 
-	/* Same consent rule as blockingActive(), but for third-party embeds. */
+	/*
+	 * Per-category gate: embeds follow the Marketing toggle, external images
+	 * follow the Functional toggle. A stored consent that carries no category
+	 * info at all (a bare external API "accepted") keeps the legacy
+	 * release-everything behaviour.
+	 */
+	function categoryAgreed(slug)
+	{
+		var consent = readConsent();
+
+		if (!consent || consent.choice !== 'accepted')
+		{
+			return false;
+		}
+
+		var cats = consent.categories;
+
+		if (!cats || !(slug in cats))
+		{
+			return true; // legacy/bare "accepted": release everything (old behaviour)
+		}
+
+		return !!cats[slug];
+	}
+
+	/* Embeds stay blocked until Marketing is agreed (or everything accepted). */
 	function embedsBlockingActive()
 	{
 		if (!isBlockEmbedsEnabled())
@@ -512,14 +661,23 @@
 			return false;
 		}
 
-		var consent = readConsent();
+		return !categoryAgreed('marketing');
+	}
 
-		return !consent || consent.choice !== 'accepted';
+	/* External images stay blocked until Functional is agreed (or everything accepted). */
+	function imagesBlockingActive()
+	{
+		if (!isBlockImagesEnabled())
+		{
+			return false;
+		}
+
+		return !categoryAgreed('functional');
 	}
 
 	function scanAndDefer(root)
 	{
-		if (!blockingActive() && !embedsBlockingActive())
+		if (!blockingActive() && !embedsBlockingActive() && !imagesBlockingActive())
 		{
 			return;
 		}
@@ -543,6 +701,16 @@
 				deferIframe(frames[j]);
 			}
 		}
+
+		var imgs = (root && root.querySelectorAll) ? root.querySelectorAll('img[src]') : [];
+
+		for (var k = 0; k < imgs.length; k++)
+		{
+			if (shouldDeferImage(imgs[k].src))
+			{
+				deferImg(imgs[k]);
+			}
+		}
 	}
 
 	var blockingStarted = false;
@@ -557,7 +725,7 @@
 
 		scanAndDefer(document);
 
-		if ((!isBlockScriptsEnabled() && !isBlockEmbedsEnabled()) || !window.MutationObserver)
+		if ((!isBlockScriptsEnabled() && !isBlockEmbedsEnabled() && !isBlockImagesEnabled()) || !window.MutationObserver)
 		{
 			return;
 		}
@@ -565,7 +733,7 @@
 		var observer = new MutationObserver(function (mutations)
 		{
 			// Accepted or disabled: nothing may be deferred anymore (issue #14).
-			if (!blockingActive() && !embedsBlockingActive())
+			if (!blockingActive() && !embedsBlockingActive() && !imagesBlockingActive())
 			{
 				return;
 			}
@@ -590,6 +758,10 @@
 					{
 						deferIframe(t);
 					}
+					else if (t.tagName === 'IMG' && shouldDeferImage(t.src))
+					{
+						deferImg(t);
+					}
 					return;
 				}
 
@@ -607,6 +779,10 @@
 					else if (node.tagName === 'IFRAME' && shouldDeferEmbed(node.src))
 					{
 						deferIframe(node);
+					}
+					else if (node.tagName === 'IMG' && shouldDeferImage(node.src))
+					{
+						deferImg(node);
 					}
 					scanAndDefer(node);
 				}
@@ -655,7 +831,7 @@
 	{
 		if (settingsAvailable())
 		{
-			if (isBlockScriptsEnabled() || isBlockEmbedsEnabled())
+			if (isBlockScriptsEnabled() || isBlockEmbedsEnabled() || isBlockImagesEnabled())
 			{
 				initScriptBlocking();
 			}
@@ -674,7 +850,7 @@
 			if (settingsAvailable() || tries > 600) // give up after ~30 s
 			{
 				window.clearInterval(watcher);
-				if (isBlockScriptsEnabled() || isBlockEmbedsEnabled())
+				if (isBlockScriptsEnabled() || isBlockEmbedsEnabled() || isBlockImagesEnabled())
 				{
 					initScriptBlocking();
 				}
@@ -788,8 +964,8 @@
 	var modal = null;
 	var overlay = null;
 	var revisitBtn = null;
-	// Note about blocked embeds in the preference center; visibility is
-	// re-evaluated on every open by syncModalState().
+	// Note about blocked embeds/images in the preference center; visibility
+	// is re-evaluated on every open by syncModalState().
 	var embedNoteEl = null;
 	// Live references to the optional categories' switch/accordion/label,
 	// filled in by buildModal() and used by syncModalState().
@@ -1272,7 +1448,9 @@
 
 		if (embedNoteEl)
 		{
-			var noteText = (settings.embedNote && embedsBlockingActive()) ? settings.embedNote : '';
+			// Shown while EITHER embeds or images are still blocked.
+			var blocked = embedsBlockingActive() || imagesBlockingActive();
+			var noteText = (settings.embedNote && blocked) ? settings.embedNote : '';
 			embedNoteEl.textContent = noteText;
 			embedNoteEl.style.display = noteText ? '' : 'none';
 		}
@@ -1370,6 +1548,7 @@
 			var data = readConsent();
 			return data ? data.choice : null; // 'accepted' | 'declined' | null (no choice yet)
 		},
+		version: '2.4', // lets a tester confirm which script build is running
 		set: setChoice,
 		open: showBanner,   // re-show the banner
 		customize: openModal, // open the preference center directly

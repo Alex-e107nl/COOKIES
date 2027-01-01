@@ -105,6 +105,7 @@ class cookie_consent_e_header
 			'expiryDays'         => (int) vartrue($prefs['expiryDays'], 180),
 			'blockScripts'       => (int) vartrue($prefs['blockScripts'], 0),
 			'blockEmbeds'        => (int) vartrue($prefs['blockEmbeds'], 1),
+		'blockImages'        => (int) vartrue($prefs['blockImages'], 1),
 			'embedNote'          => LAN_COOKIE_CONSENT_FRONT_35,
 			'embedPlaceholder'   => LAN_COOKIE_CONSENT_FRONT_36,
 			'allowedHosts'       => vartrue($prefs['allowedHosts'], ''),

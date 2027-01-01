@@ -34,5 +34,5 @@ define("LAN_COOKIE_CONSENT_FRONT_32", "Les cookies analytiques sont utilisés po
 // (URL comes from the plugin setting or e107 core GDPR "Privacy Policy" URL).
 define("LAN_COOKIE_CONSENT_FRONT_33", "Politique de confidentialité");
 define("LAN_COOKIE_CONSENT_FRONT_34", "Les cookies marketing sont utilisés pour suivre les visiteurs d'un site à l'autre. L'objectif est d'afficher des publicités pertinentes et attrayantes pour l'utilisateur, par exemple Facebook Pixel, Google Ads ou des vidéos YouTube intégrées.");
-define("LAN_COOKIE_CONSENT_FRONT_35", "Les contenus tiers (vidéos YouTube, cartes, etc.) restent bloqués tant que vous n'avez pas donné votre accord : autorisez-les via Marketing ou cliquez sur un cadre d'attente pour charger un seul élément.");
+define("LAN_COOKIE_CONSENT_FRONT_35", "Les contenus tiers (vidéos YouTube, cartes, etc.) restent bloqués tant que vous n'avez pas donné votre accord : autorisez-les via Marketing ou cliquez sur un cadre d'attente pour charger un seul élément. Les images provenant d'autres sites web sont également bloquées ; autorisez-les via Fonctionnel.");
 define("LAN_COOKIE_CONSENT_FRONT_36", "Les contenus tiers sont bloqués tant que vous n'avez pas donné votre accord : cliquez pour charger cet élément.");

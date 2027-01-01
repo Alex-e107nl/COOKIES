@@ -85,3 +85,5 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "déjà dans la liste");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Bloquer les contenus intégrés (YouTube, Maps, etc.) avant le consentement");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Remplace les iframes tiers (vidéos YouTube, Google Maps, etc.) par un encadré neutre jusqu'à ce que le visiteur accepte. Les visiteurs qui refusent peuvent quand même cliquer sur un encadré pour ne charger que ce contenu. La liste d'hôtes autorisés ci-dessus s'applique également aux intégrations.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Bloquer les images externes");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Remplace les images chargées depuis d'autres sites web (y compris les pixels de suivi 1px) par un encadré neutre jusqu'à ce que le visiteur accepte. Les images relèvent du contenu Fonctionnel. La liste d'hôtes autorisés s'y applique.");

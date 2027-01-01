@@ -260,6 +260,14 @@ class cookie_consent_admin_ui extends e_admin_ui
 			'data'       => 'int',
 			'tab'        => 0,
 		),
+		'blockImages'    => array(
+			'title'      => LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES,
+			'help'       => LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP,
+			'type'       => 'boolean',
+			'writeParms' => 'label=yesno',
+			'data'       => 'int',
+			'tab'        => 0,
+		),
 		'allowedHosts'   => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_ALLOWEDHOSTS_HELP,
@@ -498,6 +506,13 @@ class cookie_consent_admin_ui extends e_admin_ui
 		if(!isset($prefs['blockEmbeds']))
 		{
 			$config->set('blockEmbeds', 1);
+			$changed = true;
+		}
+
+		// External-image blocking defaults to ON (key missing = pre-feature install).
+		if(!isset($prefs['blockImages']))
+		{
+			$config->set('blockImages', 1);
 			$changed = true;
 		}
 

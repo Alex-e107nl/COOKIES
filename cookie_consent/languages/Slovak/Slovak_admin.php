@@ -85,3 +85,5 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "už v zoznamu");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Blokovovať vložený obsah (YouTube, Maps a pod.) do udelenia súhlasu");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Nahrádza iframe z cudzích domén (videá z YouTube, Google Maps a pod.) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Návštevníci, ktorí odmietnu, môžu na box kliknuť a načítať tak len tento konkrétny obsah. Rovnaký zoznam povolených domén vyššie platí aj pre vložený obsah.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Blokovovať externé obrázky");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Nahrádza obrázky načítané z iných webov (vrátane 1px sledovacích pixelov) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Obrázky patria na funkčný obsah. Platí aj zoznam povolených hostiteľov.");

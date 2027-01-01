@@ -1,4 +1,4 @@
-# Cookie Consent — e107 plugin v2.3
+# Cookie Consent — e107 plugin v2.4
 
 A GDPR/AVG-compliant cookie consent banner for [e107 CMS](https://e107.org) **2.3.13+** (verified against v2.3.14) — fully local, no external libraries, no CDN, no jQuery. Everything ships inside the plugin folder.
 
@@ -23,6 +23,7 @@ versions, servers, and PHP versions currently in use.
 - **Floating cookie settings button.** A classy line-art cookie icon (bottom-left) lets visitors re-open their preferences at any time — consent can always be changed or withdrawn.
 - **Optional third-party script blocking.** Cross-origin `<script>` tags are neutralized (`type="text/plain"` + `data-cc-src` restore) until consent, with a per-domain whitelist and a MutationObserver (including `src` attribute changes) for dynamically added scripts. Blocking stays active after a **Decline** — only an **Accept** releases the scripts. Best-effort by nature (see limitations).
 - **Optional third-party embed blocking.** Third-party `<iframe>` embeds (YouTube videos, Google Maps, social embeds, ...) are parked behind a neutral placeholder until consent: no request is made and no third-party cookie is set. Visitors who **Decline** can still click a placeholder to load just that one piece of content - explicit per-item consent. One admin switch ("Block embedded content", on by default); the allowed-hosts whitelist applies to embeds as well.
+- **Optional third-party image blocking.** Images loaded from other websites (including 1px tracking pixels) are parked behind a neutral cross placeholder until consent; already-hidden images stay invisible.
 - **Multilingual.** English, Dutch, French, Czech and Slovak language files included; all texts follow the site language. Category descriptions fall back to translated language strings unless overridden in the admin.
 - **Accessible & theme-proof.** Keyboard-friendly, ARIA labels, hardened CSS (`!important` on shape-critical properties) so e107/Bootstrap themes can't turn buttons into rectangles.
 
@@ -53,6 +54,7 @@ versions, servers, and PHP versions currently in use.
 | Expiry days | How long the consent choice is remembered (default 180) before asking again. |
 | Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
 | Block embedded content | Park third-party `<iframe>` embeds (YouTube, Maps, ...) behind a click-to-load placeholder until consent (on by default). |
+| Block external images | Park images loaded from other websites (including 1px tracking pixels) behind a neutral cross placeholder until consent. Images count as Functional content. |
 | Allowed script hosts | Comma-separated whitelist for script and embed blocking, e.g. `cdn.example.com`. |
 | Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons *and* the privacy-policy link are rendered with no plugin skin classes at all — buttons get only native Bootstrap classes ("Save My Preferences": `btn btn-primary`; Accept All / Decline / Customize: `btn-outline-secondary` / `btn-default`), the policy link is left class-less so your theme styles it natively. The variant stylesheet only adds mobile layout, toggle-switch and floating revisit-button colour (theme primary) and card radii from Bootstrap's CSS variables. |
 
@@ -105,12 +107,13 @@ The banner mechanics follow European requirements: prior consent before non-esse
 - The **cookie scan** only sees cookies on your own domain, and only those your browser actually holds: visit your site's pages first (and give consent where asked) before scanning. Cookies that third parties set on *their* domain (e.g. youtube.com, facebook.com) are never visible to PHP or JavaScript on your site and therefore cannot be scanned - detect those services by the scripts they load (a future enhancement) or list them manually.
 - Script blocking is **best-effort**: blocking starts while the page is still parsing (the settings watcher fires as soon as e107's footer settings JSON lands, and stays active for a stored "declined" choice), so it works for parser-inserted and dynamically added `<script src>` tags. But *inline* scripts and anything already executed before the banner script is parsed cannot be stopped by any purely client-side solution. For hard guarantees, gate optional cookies/scripts server-side on the consent state/event.
 - Embed blocking has the same best-effort nature: an `<iframe>` that already loaded before the plugin script runs cannot be un-loaded. Parked embeds are force-navigated to `about:blank`, which cancels an in-flight load so the third-party document never paints over the placeholder - but be aware the browser may already have sent the third-party request for an embed that was in the page HTML before the settings arrive (e107 delivers the settings with the page). A hard zero-request guarantee would need server-side gating.
+- Image blocking has the same best-effort nature: an `<img>` already requested in the page HTML may have left before the plugin acts, and images loaded via CSS `background-image` are not covered. Already-hidden images (`display:none`) are neutralised but never shown as a placeholder.
 
 ## File overview
 
 ```
 cookie_consent/
-├── plugin.xml                  Plugin manifest (v2.3, compatible 2.3.13+)
+├── plugin.xml                  Plugin manifest (v2.4, compatible 2.3.13+)
 ├── e_header.php                Loads bundled css/js; builds JS settings incl. privacy link
 ├── admin_config.php            Admin UI: Banner + Cookie Lists tabs, v1.x migration
 ├── js/cookie_consent.js        Vanilla-JS banner, preference center, revisit button
@@ -142,6 +145,10 @@ cookie_consent/
 - Hardened button CSS against theme overrides; new line-art cookie plugin icons.
 - **e107 v2.3.14 compatibility audit**: every core API used was verified against the v2.3.14 release source — prefs `remove()`/`save()`, `e107::lan()/css()/js()`, admin-UI dropdowns and tabs, `getperms()`. Language files use plain `define()` only; no newer-style APIs (e.g. `createQueryBuilder()`) are used anywhere in the plugin.
 - Category descriptions are no longer auto-seeded into the database: they stay empty so the translated language fallback applies and follows the site language. Old auto-seeds — English *and* Dutch — are detected via the frozen default texts in the bundled lan files (language-independent, replaces a no-op English lan load) and cleaned up on the next admin visit. The category-description help text now mentions this.
+
+### v2.4 — January 2027
+
+- **Third-party image blocking**: images loaded from other websites (including 1px tracking pixels) are parked before consent *and* after **Decline** and neutralised with a transparent pixel - small images get a small cross box, larger content images a dashed slate box with a cross. The two categories are fully independent: images are released when **Functional** is agreed, embedded content when **Marketing** is agreed (Accept All agrees to everything) - and turning a category back OFF parks its already-loaded content again on the next Save; the allowed-hosts whitelist applies. The new "Block external images" switch (Banner tab, on by default) controls it; images count as Functional content. The preference-centre note now mentions external images too.
 
 ### v2.3 — January 2027
 

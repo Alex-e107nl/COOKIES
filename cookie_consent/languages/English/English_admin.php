@@ -85,3 +85,5 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "already listed");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Block embedded content (YouTube, Maps, etc.) before consent");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Replaces third-party iframes (YouTube videos, Google Maps, etc.) with a neutral placeholder box until the visitor accepts. Visitors who declined can still click a box to load just that one piece of content. The allowed-hosts list above applies to embeds as well.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Block external images");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Replaces images loaded from other websites (including 1px tracking pixels) with a neutral placeholder until the visitor agrees. Images count as Functional content. The allowed-hosts whitelist applies.");

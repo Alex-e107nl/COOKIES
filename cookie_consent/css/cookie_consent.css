@@ -624,6 +624,37 @@ iframe.cc-embed-pending:hover {
 	border-color: #9aa1a8;
 }
 
+/* Parked third-party image (external image / tracking pixel placeholder).
+   Same muted slate as the embed box, with a CSS-drawn cross. */
+img.cc-img-pending {
+	background: #565e64;
+	border: 1px dashed #868e96;
+	border-radius: 4px;
+	box-sizing: border-box;
+}
+
+/* Bigger external image: centred cross */
+img.cc-img-pending.cc-img-big {
+	background-image:
+		linear-gradient(45deg, transparent 44%, #f1f3f5 44%, #f1f3f5 56%, transparent 56%),
+		linear-gradient(-45deg, transparent 44%, #f1f3f5 44%, #f1f3f5 56%, transparent 56%);
+	background-size: 22px 22px;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+
+/* Small (tracking-pixel sized) image: small box with a small cross */
+img.cc-img-pending.cc-img-tiny {
+	min-width: 14px;
+	min-height: 14px;
+	background-image:
+		linear-gradient(45deg, transparent 42%, #f1f3f5 42%, #f1f3f5 58%, transparent 58%),
+		linear-gradient(-45deg, transparent 42%, #f1f3f5 42%, #f1f3f5 58%, transparent 58%);
+	background-size: 9px 9px;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+
 /* Note in the preference center while third-party embeds are blocked */
 .cc-embed-note {
 	margin: 8px 0 0;

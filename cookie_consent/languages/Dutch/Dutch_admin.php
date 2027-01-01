@@ -85,3 +85,5 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "staat al in de lijst");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Ingebedde inhoud (YouTube, Maps, etc.) blokkeren tot toestemming");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Vervangt third-party iframes (YouTube-video's, Google Maps, etc.) door een neutrale placeholder-box totdat de bezoeker accepteert. Bezoekers die weigeren kunnen alsnog op een box klikken om slechts dat ene onderdeel te laden. De hierboven staande lijst met toegestane hosts geldt ook voor embeds.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Externe afbeeldingen blokkeren");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Vervangt afbeeldingen van andere websites (ook 1px tracking-pixels) door een neutrale placeholder totdat de bezoeker instemt. Afbeeldingen tellen als Functionele inhoud. De whitelist voor toegestane hosts geldt ook hiervoor.");
