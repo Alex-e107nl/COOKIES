@@ -36,3 +36,4 @@ define("LAN_COOKIE_CONSENT_FRONT_33", "Privacybeleid");
 define("LAN_COOKIE_CONSENT_FRONT_34", "Marketingcookies worden gebruikt om bezoekers op verschillende websites te volgen. Het doel is om advertenties te tonen die relevant en boeiend zijn voor de individuele gebruiker, zoals Facebook Pixel, Google Ads of ingebedde video's van YouTube.");
 define("LAN_COOKIE_CONSENT_FRONT_35", "Inhoud van derden (YouTube-video's, kaarten, enz.) blijft geblokkeerd tot u instemt: sta dit toe via Marketing, of klik op een placeholder-vak om slechts één onderdeel te laden. Ook afbeeldingen van andere websites worden geblokkeerd; sta ze toe via Functioneel.");
 define("LAN_COOKIE_CONSENT_FRONT_36", "Inhoud van derden is geblokkeerd tot u instemt. Klik om dit onderdeel te laden.");
+define("LAN_COOKIE_CONSENT_FRONT_37", "Afbeeldingen van andere websites zijn geblokkeerd. Sta ze toe via Functionele cookies.");

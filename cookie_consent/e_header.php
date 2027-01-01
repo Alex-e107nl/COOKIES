@@ -108,6 +108,7 @@ class cookie_consent_e_header
 		'blockImages'        => (int) vartrue($prefs['blockImages'], 1),
 			'embedNote'          => LAN_COOKIE_CONSENT_FRONT_35,
 			'embedPlaceholder'   => LAN_COOKIE_CONSENT_FRONT_36,
+			'imageTooltip'       => LAN_COOKIE_CONSENT_FRONT_37,
 			'allowedHosts'       => vartrue($prefs['allowedHosts'], ''),
 		);
 

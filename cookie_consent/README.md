@@ -148,7 +148,7 @@ cookie_consent/
 
 ### v2.4 — January 2027
 
-- **Third-party image blocking**: images loaded from other websites (including 1px tracking pixels) are parked before consent *and* after **Decline** and neutralised with a transparent pixel - small images get a small cross box, larger content images a dashed slate box with a cross. The two categories are fully independent: images are released when **Functional** is agreed, embedded content when **Marketing** is agreed (Accept All agrees to everything) - and turning a category back OFF parks its already-loaded content again on the next Save; the allowed-hosts whitelist applies. The new "Block external images" switch (Banner tab, on by default) controls it; images count as Functional content. The preference-centre note now mentions external images too.
+- **Third-party image blocking**: images loaded from other websites (including 1px tracking pixels) are parked before consent *and* after **Decline** and neutralised with a transparent pixel - small images get a small cross box, larger content images a dashed slate box with a cross. The two categories are fully independent: images are released when **Functional** is agreed, embedded content when **Marketing** is agreed (Accept All agrees to everything) - and turning a category back OFF parks its already-loaded content again on the next Save; the allowed-hosts whitelist applies. The new "Block external images" switch (Banner tab, on by default) controls it; images count as Functional content. The preference-centre note now mentions external images too, and parked images carry a hover tooltip explaining why they are blocked (an image's own existing title is never overridden).
 
 ### v2.3 — January 2027
 

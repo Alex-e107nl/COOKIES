@@ -314,6 +314,15 @@
 				el.classList.add((w > 24 || h > 24) ? 'cc-img-big' : 'cc-img-tiny');
 			}
 		}
+
+		// Hover helper text: explain the box (native title tooltip). Marked so
+		// the release passes only remove tips WE set - an image's own title is
+		// never touched.
+		if (!el.getAttribute('title') && settings.imageTooltip && el.setAttribute)
+		{
+			el.setAttribute('data-cc-title', '1');
+			el.setAttribute('title', settings.imageTooltip);
+		}
 	}
 
 	/* Load one parked embed (click-to-load). No-op when nothing is parked. */
@@ -565,6 +574,11 @@
 					im.classList.remove('cc-img-pending');
 					im.classList.remove('cc-img-big');
 					im.classList.remove('cc-img-tiny');
+				}
+				if (im.getAttribute('data-cc-title'))
+				{
+					im.removeAttribute('data-cc-title'); // only remove the tip we added
+					im.removeAttribute('title');
 				}
 				im.src = isrc;
 			}
