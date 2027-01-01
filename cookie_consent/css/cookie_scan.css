@@ -128,11 +128,14 @@
 }
 
 /* The dropdown also carries the theme's own form-control class (the same one
-   e107's selects use), so it looks native; this only constrains the width. */
-.ccs-select {
+   e107's selects use), so it looks native. select.ccs-select (element + class)
+   out-specifies the theme's .form-control { width: 100% } regardless of load
+   order; the fixed 260px keeps the longest "Choose a category..."
+   translation fully visible. */
+select.ccs-select {
 	flex: 0 0 auto;
-	max-width: 190px;
-	width: auto;
+	width: 260px;
+	max-width: 100%;
 }
 
 /* Short explanation shown left of the Scan button, in the settings-table row */
