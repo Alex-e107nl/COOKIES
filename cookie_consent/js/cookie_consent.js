@@ -209,17 +209,17 @@
 
 	function shouldDefer(src)
 	{
-		return isBlockScriptsEnabled() && isThirdParty(src);
+		return blockingActive() && isThirdParty(src);
 	}
 
 	function shouldDeferEmbed(src)
 	{
-		return isBlockEmbedsEnabled() && isThirdParty(src);
+		return embedsBlockingActive() && isThirdParty(src);
 	}
 
 	function shouldDeferImage(src)
 	{
-		return isBlockImagesEnabled() && isThirdParty(src);
+		return imagesBlockingActive() && isThirdParty(src);
 	}
 
 	function deferScript(el)
