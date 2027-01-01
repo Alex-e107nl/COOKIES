@@ -58,7 +58,7 @@ define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Funkčné cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytické cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketingové cookies");
 
-define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Jedna cookie na riadok vo formáte: názov | platnosť | popis. Riadky začínajúce znakom # sú komentáre. Zoznam sa zobrazí návštevníkom v centre nastavení (tlačidlo Prispôsobiť). Príklad: _ga | 1 rok | Google Analytics ňou rozlišuje návštevníkov.");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Jedna cookie na riadok vo formáte: názov | platnosť | popis. Riadky začínajúce znakom # sú komentáre. Zoznam sa zobrazí návštevníkom v centre nastavení (tlačidlo Prispôsobiť). Príklad: _ga | 1 rok | Google Analytics ju používa na rozlíšenie návštevníkov.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_NECESSARY", "Nevyhnutné — popis kategórie");
 define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_FUNCTIONAL", "Funkčné — popis kategórie");
@@ -70,18 +70,18 @@ define("LAN_COOKIE_CONSENT_ADMIN_CATDESC_HELP", "Krátke vysvetlenie kategórie 
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_NECESSARY", "Nevyhnutné cookies zabezpečujú základné funkcie tohto webu, napríklad bezpečné prihlásenie alebo úpravu nastavení súhlasu. Tieto cookies neukladajú žiadne osobné údaje.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_FUNCTIONAL", "Funkčné cookies pomáhajú vykonávať niektoré funkcie, napríklad zdieľanie obsahu webu na sociálnych sieťach, zber spätnej väzby a ďalšie funkcie tretích strán.");
 define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_ANALYTICS", "Analytické cookies pomáhajú pochopiť, ako návštevníci používajú web. Poskytujú informácie o počte návštevníkov, miere okamžitých odchodov, zdroji návštevnosti a podobne.");
-define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_MARKETING", "Marketingové cookies sa používajú na sledovanie návštevníkov naprieč weby. Ich cieľom je zobrazovať reklamy, ktoré sú pre jednotlivého používateľa relevantné a pútavé, napr. Facebook Pixel, Google Ads alebo vložené videá z YouTube.");
+define("LAN_COOKIE_CONSENT_ADMIN_DEFAULT_DESC_MARKETING", "Marketingové cookies sa používajú na sledovanie návštevníkov naprieč webmi. Ich cieľom je zobrazovať reklamy, ktoré sú pre jednotlivého používateľa relevantné a pútavé, napr. Facebook Pixel, Google Ads alebo vložené videá z YouTube.");
 
 // Cookie scan (Cookie Lists tab)
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_BUTTON", "Skontrolovať cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_TITLE", "Kontrola cookies");
-define("LAN_COOKIE_CONSENT_ADMIN_SCAN_INTRO", "V tomto prehliadači nájdené cookies pre vaše stránky. Zaškrtnite cookies, ktoré chcete pridať, a vyberte ich kategóriu - budú vložené do príslušného zoznamu cookie nižšie. Dokúc nestlačíte Uložiť, nič sa neuloží.");
-define("LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE", "V tomto prehliadači sa nenašli žiadne cookies pre vaše stránky. Najprv navštívte stránky svojho webu (a kde je vyžiadané, udeľlte súlahs) a potom skontrolujte znova.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_INTRO", "V tomto prehliadači nájdené cookies pre vaše stránky. Zaškrtnite cookies, ktoré chcete pridať, a vyberte ich kategóriu - budú vložené do príslušného zoznamu cookie nižšie. Kým nestlačíte Uložiť, nič sa neuloží.");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_NONE", "V tomto prehliadači sa nenašli žiadne cookies pre vaše stránky. Najprv navštívte stránky svojho webu (a kde je vyžiadané, udelajte súhlas) a potom skontrolujte znova.");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_ADD", "Pridať do zoznamu");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Zavrieť");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Kategória");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Vyberte kategóriu...");
-define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "už v zoznamu");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "už v zozname");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Blokovovať vložený obsah (YouTube, Maps a pod.) do udelenia súhlasu");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Nahrádza iframe z cudzích domén (videá z YouTube, Google Maps a pod.) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Návštevníci, ktorí odmietnu, môžu na box kliknuť a načítať tak len tento konkrétny obsah. Rovnaký zoznam povolených domén vyššie platí aj pre vložený obsah.");
