@@ -659,9 +659,14 @@
 
 		var cats = consent.categories;
 
-		if (!cats || !(slug in cats))
+		// A bare "accepted" without category info (legacy storage or an
+		// external API call) means "accept everything" - release. Any stored
+		// category set is respected per purpose (issue #18): a visitor who
+		// never agreed to Marketing must not get embeds, even on an old
+		// all-accept consent from before the Marketing category existed.
+		if (!cats || Object.keys(cats).length === 0)
 		{
-			return true; // legacy/bare "accepted": release everything (old behaviour)
+			return true;
 		}
 
 		return !!cats[slug];

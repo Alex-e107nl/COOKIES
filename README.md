@@ -152,6 +152,7 @@ cookie_consent/
 - **Fix (issue #19, reported by Jimmi08)**: "Block embedded content" and "Block external images" could not be switched off - `vartrue()` treats a stored `0` as empty and returned the default `1`. The three blocking prefs are now read with `isset()`, so No/Yes works as expected.
 - Cookie scan modal: the category dropdown got a theme-proof fixed width (260px), so the longest "Choose a category..." translation stays fully visible.
 - **Slovak and Czech typo fixes (issue #20, reported by Jimmi08)**: corrected several typing errors in the scan modal, marketing and help texts (e.g. "naprieč weby" → "naprieč webmi", "prohlíželi" → "prohlížeči", "už v zoznamu" → "už v zozname").
+- **Strict per-purpose consent (issue #18, reported by Jimmi08)**: stored category sets are now respected per purpose - a visitor who never agreed to Marketing never gets embedded content, including on an old "accept all" consent from before the Marketing category existed. Only a bare "accepted" without category info (external API call) still releases everything.
 
 ### v2.3 — January 2027
 
