@@ -58,7 +58,7 @@ define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Funkčné cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytické cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketingové cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED", "Nezaradené cookies");
-define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED_HELP", "Soukromý zoznam úloh, ktorý návštevníci nikdy neuvidia. Odložte sem cookies, ktoré zatiaľ neviete zaradiť, a neskôr ich preveďte do správnej kategórie.");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED_HELP", "Súkromný zoznam úloh, ktorý návštevníci nikdy neuvidia. Odložte sem cookies, ktoré zatiaľ neviete zaradiť, a neskôr ich presuňte do správnej kategórie.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Jedna cookie na riadok vo formáte: názov | platnosť | popis. Riadky začínajúce znakom # sú komentáre. Zoznam sa zobrazí návštevníkom v centre nastavení (tlačidlo Prispôsobiť). Príklad: _ga | 1 rok | Google Analytics ju používa na rozlíšenie návštevníkov.");
 
@@ -94,6 +94,6 @@ define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Nahrádza obrázky načíta
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET", "Farby blokovaného obsahu");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET_HELP", "Farby náhradných rámečkov zobrazovaných pri blokovanom vloženom obsahu a externých obrázkoch. Vyberte vysoko kontrastnú predvoľbu alebo zadajte vlastné hex farby.");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG", "Vlastná farba pozadia (voliteľná)");
-define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG_HELP", "Šesčíselná hex farba, např. #212529. Nechajte prázdne na použitie predvoľby vyššie. Vlastné pozadie tiež získa o trochu svetlejšiu farbu pri prejetí myšou.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG_HELP", "Šesťciferná hex farba, např. #212529. Nechajte prázdne na použitie predvoľby vyššie. Vlastné pozadie tiež získa o trochu svetlejšiu farbu pri prejetí myšou.");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT", "Vlastná farba textu (voliteľná)");
-define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT_HELP", "Šesčíselná hex farba, např. #f8f9fa. Nechajte prázdne na použitie predvoľby. Zachovajte dostatočný kontrast s pozadím.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT_HELP", "Šesťciferná hex farba, např. #f8f9fa. Nechajte prázdne na použitie predvoľby. Zachovajte dostatočný kontrast s pozadím.");
