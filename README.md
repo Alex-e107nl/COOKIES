@@ -134,20 +134,10 @@ cookie_consent/
 
 ## Changelog
 
-### v2.1 — December 2026
-
-- CookieYes-style "box" banner with preference-center modal, per-category accordions and viewable cookie lists (rebuilt natively, no copied code).
-- **Front-end style selector**: bundled design (default), Bootstrap 5.3 or Bootstrap 3 button styling (`cssStyle` pref + `cookie_consent_bs5.css` / `cookie_consent_bs3.css`).
-- Privacy policy link automatically taken from e107 core's GDPR setting ("URL to the Privacy Policy"), shown in banner and preference center with a translated label.
-- Modal buttons reworked: Accept All flips all toggles ON, Decline flips them OFF; only "Save My Preferences" commits and closes.
-- Complete Dutch translation (front + admin), category descriptions follow the site language.
-- **Admin fix**: obsolete v1.x pref cleanup used `e_pref::delete()`, which on plugin prefs removes the *entire* preferences row from the database — this could empty all form fields until a refresh. Now uses `remove()` per key, and seeded/migrated defaults are persisted immediately instead of living in memory for one request only.
-- Hardened button CSS against theme overrides; new line-art cookie plugin icons.
-- **e107 v2.3.14 compatibility audit**: every core API used was verified against the v2.3.14 release source — prefs `remove()`/`save()`, `e107::lan()/css()/js()`, admin-UI dropdowns and tabs, `getperms()`. Language files use plain `define()` only; no newer-style APIs (e.g. `createQueryBuilder()`) are used anywhere in the plugin.
-- Category descriptions are no longer auto-seeded into the database: they stay empty so the translated language fallback applies and follows the site language. Old auto-seeds — English *and* Dutch — are detected via the frozen default texts in the bundled lan files (language-independent, replaces a no-op English lan load) and cleaned up on the next admin visit. The category-description help text now mentions this.
-
 ### v2.5 — January 2027
+
 - **Blocked-content colour choice**: the placeholder boxes for blocked embeds and images no longer have a single fixed colour - the Banner tab gets a "Blocked-content colours" preset dropdown (Slate (the classic v2.4 look, default), Charcoal, Deep navy, Forest, Burgundy, Black & white - all high-contrast dark box + light text pairs) plus two optional hex fields to override the background and text colours yourself. A custom background also gets a derived, slightly lighter hover shade; invalid hex values safely fall back to the preset.
+
 ### v2.4 — January 2027
 
 - **Third-party image blocking**: images loaded from other websites (including 1px tracking pixels) are parked before consent *and* after **Decline** and neutralised with a transparent pixel - small images get a small cross box, larger content images a dashed slate box with a cross. The two categories are fully independent: images are released when **Functional** is agreed, embedded content when **Marketing** is agreed (Accept All agrees to everything) - and turning a category back OFF parks its already-loaded content again on the next Save; the allowed-hosts whitelist applies. The new "Block external images" switch (Banner tab, on by default) controls it; images count as Functional content. The preference-centre note now mentions external images too, and parked images carry a hover tooltip explaining why they are blocked (an image's own existing title is never overridden).
@@ -182,6 +172,18 @@ cookie_consent/
 - **Equal-weight Accept/Decline buttons (GDPR / no dark patterns)**: in many countries you may not steer visitors towards a cookie choice, so in Bootstrap modes "Accept All" now uses the exact same style as "Decline" (outline button: `btn-outline-secondary` in Bootstrap 5, `btn-default` in Bootstrap 3) instead of the theme's primary colour. Only the preference center's "Save My Preferences" button keeps the primary emphasis. The "Plugin design" mode now follows the same pattern: Accept, Decline and Customize are identical outline buttons, and only "Save My Preferences" is a solid filled button.
 - **Admin placeholders for empty text fields**: the nine banner-text fields and the four category descriptions now show their translated default line as a greyed-out HTML `placeholder` (via `writeParms.placeholder`, current site language) when the field is empty. Placeholders are display-only — untouched fields still save empty, so language-following is preserved; typed text is stored as the field value and used on the front end.
 - **plugin.xml install defaults fixed + language-following restored**: text and category-description prefs previously shipped as literal `LAN_COOKIE_CONSENT_*` placeholder names, and older versions also seeded resolved default texts into them — both pinned the banner to one language (and showed placeholder names in the admin). Prefs now install empty and are never auto-seeded: an empty field always shows the translated default in the current site language. On existing installs, placeholder names and previously seeded default texts are removed automatically on the next admin visit (encoding-aware exact matching against the bundled language files; admin-written custom text is never touched).
+
+### v2.1 — December 2026
+
+- CookieYes-style "box" banner with preference-center modal, per-category accordions and viewable cookie lists (rebuilt natively, no copied code).
+- **Front-end style selector**: bundled design (default), Bootstrap 5.3 or Bootstrap 3 button styling (`cssStyle` pref + `cookie_consent_bs5.css` / `cookie_consent_bs3.css`).
+- Privacy policy link automatically taken from e107 core's GDPR setting ("URL to the Privacy Policy"), shown in banner and preference center with a translated label.
+- Modal buttons reworked: Accept All flips all toggles ON, Decline flips them OFF; only "Save My Preferences" commits and closes.
+- Complete Dutch translation (front + admin), category descriptions follow the site language.
+- **Admin fix**: obsolete v1.x pref cleanup used `e_pref::delete()`, which on plugin prefs removes the *entire* preferences row from the database — this could empty all form fields until a refresh. Now uses `remove()` per key, and seeded/migrated defaults are persisted immediately instead of living in memory for one request only.
+- Hardened button CSS against theme overrides; new line-art cookie plugin icons.
+- **e107 v2.3.14 compatibility audit**: every core API used was verified against the v2.3.14 release source — prefs `remove()`/`save()`, `e107::lan()/css()/js()`, admin-UI dropdowns and tabs, `getperms()`. Language files use plain `define()` only; no newer-style APIs (e.g. `createQueryBuilder()`) are used anywhere in the plugin.
+- Category descriptions are no longer auto-seeded into the database: they stay empty so the translated language fallback applies and follows the site language. Old auto-seeds — English *and* Dutch — are detected via the frozen default texts in the bundled lan files (language-independent, replaces a no-op English lan load) and cleaned up on the next admin visit. The category-description help text now mentions this.
 
 ### v1.x (legacy)
 
