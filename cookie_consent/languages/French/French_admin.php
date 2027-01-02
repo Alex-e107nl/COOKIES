@@ -57,6 +57,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Cookies nécessaires");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Cookies fonctionnels");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Cookies analytiques");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Cookies marketing");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED", "Cookies non classés");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED_HELP", "Une liste privée jamais montrée aux visiteurs. Rangez-y les cookies que vous ne pouvez pas encore classer, puis placez-les dans la bonne catégorie plus tard.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Un cookie par ligne, format : nom | durée | description. Les lignes commençant par # sont des commentaires. Elles sont affichées aux visiteurs dans le centre de préférences (bouton Personnaliser). Exemple : _ga | 1 an | Utilisé par Google Analytics pour distinguer les utilisateurs.");
 
@@ -82,6 +84,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Fermer");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Catégorie");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Choisir une catégorie...");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "déjà dans la liste");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_WHATIS", "Qu’est-ce que ce cookie ?");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_SKIPPED", "{n} cookies ignorés - aucune catégorie choisie. Choisissez une catégorie ou Cookies non classés.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Bloquer les contenus intégrés (YouTube, Maps, etc.) avant le consentement");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Remplace les iframes tiers (vidéos YouTube, Google Maps, etc.) par un encadré neutre jusqu'à ce que le visiteur accepte. Les visiteurs qui refusent peuvent quand même cliquer sur un encadré pour ne charger que ce contenu. La liste d'hôtes autorisés ci-dessus s'applique également aux intégrations.");

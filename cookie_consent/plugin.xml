@@ -41,5 +41,6 @@ e107_tzOffset | session | Remembers the user's timezone offset setting.</pref>
 		<pref name="catAnalyticsDesc"></pref>
 		<pref name="cookiesMarketing"># One cookie per line:  name | duration | description</pref>
 		<pref name="catMarketingDesc"></pref>
+		<pref name="cookiesUnclassified"></pref>
 	</pluginPrefs>
 </e107Plugin>

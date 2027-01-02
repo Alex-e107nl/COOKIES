@@ -57,6 +57,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Nevyhnutné cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Funkčné cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytické cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketingové cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED", "Nezaradené cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED_HELP", "Soukromý zoznam úloh, ktorý návštevníci nikdy neuvidia. Odložte sem cookies, ktoré zatiaľ neviete zaradiť, a neskôr ich preveďte do správnej kategórie.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Jedna cookie na riadok vo formáte: názov | platnosť | popis. Riadky začínajúce znakom # sú komentáre. Zoznam sa zobrazí návštevníkom v centre nastavení (tlačidlo Prispôsobiť). Príklad: _ga | 1 rok | Google Analytics ju používa na rozlíšenie návštevníkov.");
 
@@ -82,6 +84,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Zavrieť");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Kategória");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Vyberte kategóriu...");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "už v zozname");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_WHATIS", "Čo je to za cookie?");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_SKIPPED", "{n} cookies preskočených - nebola zvolená žiadna kategória. Vyberte kategóriu alebo Nezaradené cookies.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Blokovať vložený obsah (YouTube, Maps a pod.) do udelenia súhlasu");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Nahrádza iframe z cudzích domén (videá z YouTube, Google Maps a pod.) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Návštevníci, ktorí odmietnu, môžu na box kliknuť a načítať tak len tento konkrétny obsah. Rovnaký zoznam povolených domén vyššie platí aj pre vložený obsah.");

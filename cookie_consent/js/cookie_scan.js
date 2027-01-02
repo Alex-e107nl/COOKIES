@@ -132,6 +132,18 @@
 		{
 			info.appendChild(el('div', 'ccs-meta', item.known[1] + ' - ' + item.known[2]));
 		}
+		else if (i18n.whatis)
+		{
+			// Unknown cookie: a plain lookup link (Cookiepedia), so the plugin
+			// itself never loads anything external.
+			var link = el('a', 'ccs-whatis', i18n.whatis);
+			link.href = 'https://cookiepedia.co.uk/cookies/' + encodeURIComponent(item.name);
+			link.target = '_blank';
+			link.rel = 'noopener';
+			var meta = el('div', 'ccs-meta');
+			meta.appendChild(link);
+			info.appendChild(meta);
+		}
 		row.appendChild(info);
 
 		var select = document.createElement('select');
@@ -194,6 +206,12 @@
 		});
 		modal.appendChild(body);
 
+		// Visible warning for checked cookies without a category (replaces the
+		// old silent skip). Hidden until an Add press needs it.
+		var skipMsg = el('div', 'ccs-skip', '');
+		skipMsg.style.display = 'none';
+		modal.appendChild(skipMsg);
+
 		var foot = el('div', 'ccs-foot');
 		var closeBtn = el('button', 'ccs-close', i18n.close || 'Close');
 		closeBtn.type = 'button';
@@ -206,11 +224,27 @@
 			addBtn.type = 'button';
 			addBtn.addEventListener('click', function ()
 			{
+				// Checked cookies without a category are NEVER dropped silently:
+				// point them out and keep the modal open until they have one
+				// (Unclassified counts as a category).
+				var skipped = 0;
+				rows.forEach(function (r)
+				{
+					if (r.check.checked && !r.select.value) { skipped++; }
+				});
+				if (skipped)
+				{
+					skipMsg.textContent = String(i18n.skipped || '').replace('{n}', skipped);
+					skipMsg.style.display = '';
+					return;
+				}
+				skipMsg.style.display = 'none';
+
 				rows.forEach(function (r)
 				{
 					if (!r.check.checked) { return; }
 					var slug = r.select.value;
-					if (!slug) { return; } // unknown cookie without a chosen category: skip
+					if (!slug) { return; }
 
 					var field = findField('cookies' + slug.charAt(0).toUpperCase() + slug.slice(1));
 					if (!field) { return; }

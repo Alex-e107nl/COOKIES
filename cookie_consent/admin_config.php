@@ -65,6 +65,7 @@ e107::js('footer-inline', 'window.e107CookieScan=' . json_encode(array(
 		'functional' => LAN_COOKIE_CONSENT_FRONT_21,
 		'analytics'  => LAN_COOKIE_CONSENT_FRONT_22,
 		'marketing'  => LAN_COOKIE_CONSENT_FRONT_23,
+		'unclassified' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED,
 	),
 	'i18n'    => array(
 		'button'   => LAN_COOKIE_CONSENT_ADMIN_SCAN_BUTTON,
@@ -76,8 +77,10 @@ e107::js('footer-inline', 'window.e107CookieScan=' . json_encode(array(
 		'category' => LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY,
 		'unknown'  => LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN,
 		'exists'   => LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS,
+		'whatis'   => LAN_COOKIE_CONSENT_ADMIN_SCAN_WHATIS,
+		'skipped'  => LAN_COOKIE_CONSENT_ADMIN_SCAN_SKIPPED,
 	),
-	'lists'    => array('cookiesNecessary', 'cookiesFunctional', 'cookiesAnalytics', 'cookiesMarketing'),
+	'lists'    => array('cookiesNecessary', 'cookiesFunctional', 'cookiesAnalytics', 'cookiesMarketing', 'cookiesUnclassified'),
 )) . ';');
 
 $cookieScanJs = (string) file_get_contents(__DIR__ . '/js/cookie_scan.js');
@@ -347,6 +350,15 @@ class cookie_consent_admin_ui extends e_admin_ui
 		'cookiesMarketing'  => array(
 			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING,
 			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP,
+			'type'  => 'textarea',
+			'data'  => 'str',
+			'tab'   => 1,
+		),
+		// Admin-only to-do list: never rendered on the front end. The scan can
+		// park cookies it cannot classify here until the admin knows better.
+		'cookiesUnclassified' => array(
+			'title' => LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED,
+			'help'  => LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED_HELP,
 			'type'  => 'textarea',
 			'data'  => 'str',
 			'tab'   => 1,

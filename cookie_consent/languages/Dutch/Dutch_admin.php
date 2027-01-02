@@ -57,6 +57,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Noodzakelijke cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Functionele cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytische cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketingcookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED", "Niet-geclassificeerde cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED_HELP", "Een privé-taaklijst die bezoekers nooit zien. Parkeer hier cookies die je nu niet kunt classificeren en zet ze later in de juiste categorie.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "Eén cookie per regel, opmaak: naam | looptijd | beschrijving. Regels die met # beginnen zijn commentaar. Deze worden aan bezoekers getoond in het voorkeurenencentrum (knop Aanpassen). Voorbeeld: _ga | 1 jaar | Gebruikt door Google Analytics om bezoekers te onderscheiden.");
 
@@ -82,6 +84,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Sluiten");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Categorie");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Kies een categorie...");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "staat al in de lijst");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_WHATIS", "Wat is deze cookie?");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_SKIPPED", "{n} cookies overgeslagen - geen categorie gekozen. Kies een categorie of kies Niet-geclassificeerde cookies.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Ingebedde inhoud (YouTube, Maps, etc.) blokkeren tot toestemming");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Vervangt third-party iframes (YouTube-video's, Google Maps, etc.) door een neutrale placeholder-box totdat de bezoeker accepteert. Bezoekers die weigeren kunnen alsnog op een box klikken om slechts dat ene onderdeel te laden. De hierboven staande lijst met toegestane hosts geldt ook voor embeds.");

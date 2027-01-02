@@ -57,6 +57,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_NECESSARY", "Necessary cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_FUNCTIONAL", "Functional cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_ANALYTICS", "Analytics cookies");
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_MARKETING", "Marketing cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED", "Unclassified cookies");
+define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_UNCLASSIFIED_HELP", "A private to-do list that is never shown to visitors. Park cookies you cannot classify yet here, then move them to a proper category once you know what they do.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_COOKIES_HELP", "One cookie per line, format: name | duration | description. Lines starting with # are comments. These are shown to visitors in the preference center (Customize button). Example: _ga | 1 year | Used by Google Analytics to distinguish users.");
 
@@ -82,6 +84,8 @@ define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CLOSE", "Close");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_CATEGORY", "Category");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_UNKNOWN", "Choose a category...");
 define("LAN_COOKIE_CONSENT_ADMIN_SCAN_EXISTS", "already listed");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_WHATIS", "What is this cookie?");
+define("LAN_COOKIE_CONSENT_ADMIN_SCAN_SKIPPED", "{n} cookies skipped - no category chosen. Pick a category or choose Unclassified.");
 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Block embedded content (YouTube, Maps, etc.) before consent");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Replaces third-party iframes (YouTube videos, Google Maps, etc.) with a neutral placeholder box until the visitor accepts. Visitors who declined can still click a box to load just that one piece of content. The allowed-hosts list above applies to embeds as well.");
