@@ -1,4 +1,4 @@
-# Cookie Consent — e107 plugin v2.4
+# Cookie Consent — e107 plugin v2.5
 
 A GDPR/AVG-compliant cookie consent banner for [e107 CMS](https://e107.org) **2.3.13+** (verified against v2.3.14) — fully local, no external libraries, no CDN, no jQuery. Everything ships inside the plugin folder.
 
@@ -54,7 +54,7 @@ versions, servers, and PHP versions currently in use.
 | Expiry days | How long the consent choice is remembered (default 180) before asking again. |
 | Block third-party scripts before consent | Enable best-effort deferral of cross-origin scripts until consent. |
 | Block embedded content | Park third-party `<iframe>` embeds (YouTube, Maps, ...) behind a click-to-load placeholder until consent (on by default). |
-| Block external images | Park images loaded from other websites (including 1px tracking pixels) behind a neutral cross placeholder until consent. Images count as Functional content. |
+| Block external images | Park images loaded from other websites (including 1px tracking pixels) behind a neutral cross placeholder until consent. Images count as Functional content. |\r\n| Blocked-content colours | Preset colour combinations (slate, charcoal, deep navy, forest, burgundy, black & white - all high contrast) for the placeholder boxes, plus optional custom hex background/text colours. |
 | Allowed script hosts | Comma-separated whitelist for script and embed blocking, e.g. `cdn.example.com`. |
 | Front-end style | **Plugin design** (default, bundled CookieYes-style look), **Bootstrap 5.3**, or **Bootstrap 3**. With a Bootstrap option selected, buttons *and* the privacy-policy link are rendered with no plugin skin classes at all — buttons get only native Bootstrap classes ("Save My Preferences": `btn btn-primary`; Accept All / Decline / Customize: `btn-outline-secondary` / `btn-default`), the policy link is left class-less so your theme styles it natively. The variant stylesheet only adds mobile layout, toggle-switch and floating revisit-button colour (theme primary) and card radii from Bootstrap's CSS variables. |
 
@@ -113,7 +113,7 @@ The banner mechanics follow European requirements: prior consent before non-esse
 
 ```
 cookie_consent/
-├── plugin.xml                  Plugin manifest (v2.4, compatible 2.3.13+)
+├── plugin.xml                  Plugin manifest (v2.5, compatible 2.3.13+)
 ├── e_header.php                Loads bundled css/js; builds JS settings incl. privacy link
 ├── admin_config.php            Admin UI: Banner + Cookie Lists tabs, v1.x migration
 ├── js/cookie_consent.js        Vanilla-JS banner, preference center, revisit button
@@ -146,6 +146,8 @@ cookie_consent/
 - **e107 v2.3.14 compatibility audit**: every core API used was verified against the v2.3.14 release source — prefs `remove()`/`save()`, `e107::lan()/css()/js()`, admin-UI dropdowns and tabs, `getperms()`. Language files use plain `define()` only; no newer-style APIs (e.g. `createQueryBuilder()`) are used anywhere in the plugin.
 - Category descriptions are no longer auto-seeded into the database: they stay empty so the translated language fallback applies and follows the site language. Old auto-seeds — English *and* Dutch — are detected via the frozen default texts in the bundled lan files (language-independent, replaces a no-op English lan load) and cleaned up on the next admin visit. The category-description help text now mentions this.
 
+### v2.5 — January 2027
+- **Blocked-content colour choice**: the placeholder boxes for blocked embeds and images no longer have a single fixed colour - the Banner tab gets a "Blocked-content colours" preset dropdown (Slate (the classic v2.4 look, default), Charcoal, Deep navy, Forest, Burgundy, Black & white - all high-contrast dark box + light text pairs) plus two optional hex fields to override the background and text colours yourself. A custom background also gets a derived, slightly lighter hover shade; invalid hex values safely fall back to the preset.
 ### v2.4 — January 2027
 
 - **Third-party image blocking**: images loaded from other websites (including 1px tracking pixels) are parked before consent *and* after **Decline** and neutralised with a transparent pixel - small images get a small cross box, larger content images a dashed slate box with a cross. The two categories are fully independent: images are released when **Functional** is agreed, embedded content when **Marketing** is agreed (Accept All agrees to everything) - and turning a category back OFF parks its already-loaded content again on the next Save; the allowed-hosts whitelist applies. The new "Block external images" switch (Banner tab, on by default) controls it; images count as Functional content. The preference-centre note now mentions external images too, and parked images carry a hover tooltip explaining why they are blocked (an image's own existing title is never overridden).

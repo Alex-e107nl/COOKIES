@@ -91,3 +91,9 @@ define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Bloquer les contenus intégrés 
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Remplace les iframes tiers (vidéos YouTube, Google Maps, etc.) par un encadré neutre jusqu'à ce que le visiteur accepte. Les visiteurs qui refusent peuvent quand même cliquer sur un encadré pour ne charger que ce contenu. La liste d'hôtes autorisés ci-dessus s'applique également aux intégrations.");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Bloquer les images externes");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Remplace les images chargées depuis d'autres sites web (y compris les pixels de suivi 1px) par un encadré neutre jusqu'à ce que le visiteur accepte. Les images relèvent du contenu Fonctionnel. La liste d'hôtes autorisés s'y applique.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET", "Couleurs du contenu bloqué");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET_HELP", "Couleurs des encadrés d’attente affichés pour les contenus intégrés et les images externes bloqués. Choisissez un préréglage contrasté ou définissez vos propres couleurs hexadécimales.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG", "Couleur de fond personnalisée (facultatif)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG_HELP", "Couleur hexadécimale à 6 chiffres, ex. #212529. Laissez vide pour utiliser le préréglage ci-dessus. Un fond personnalisé reçoit aussi une nuance de survol légèrement plus claire.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT", "Couleur de texte personnalisée (facultatif)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT_HELP", "Couleur hexadécimale à 6 chiffres, ex. #f8f9fa. Laissez vide pour utiliser le préréglage. Veillez à conserver un contraste suffisant avec le fond.");

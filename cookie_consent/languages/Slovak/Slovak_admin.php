@@ -91,3 +91,9 @@ define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Blokovať vložený obsah (YouTu
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Nahrádza iframe z cudzích domén (videá z YouTube, Google Maps a pod.) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Návštevníci, ktorí odmietnu, môžu na box kliknuť a načítať tak len tento konkrétny obsah. Rovnaký zoznam povolených domén vyššie platí aj pre vložený obsah.");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Blokovať externé obrázky");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Nahrádza obrázky načítané z iných webov (vrátane 1px sledovacích pixelov) neutrálnym náhradným boxom, kým návštevník neposkytne súhlas. Obrázky patria do funkčného obsahu. Platí aj zoznam povolených hostiteľov.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET", "Farby blokovaného obsahu");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET_HELP", "Farby náhradných rámečkov zobrazovaných pri blokovanom vloženom obsahu a externých obrázkoch. Vyberte vysoko kontrastnú predvoľbu alebo zadajte vlastné hex farby.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG", "Vlastná farba pozadia (voliteľná)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG_HELP", "Šesčíselná hex farba, např. #212529. Nechajte prázdne na použitie predvoľby vyššie. Vlastné pozadie tiež získa o trochu svetlejšiu farbu pri prejetí myšou.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT", "Vlastná farba textu (voliteľná)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT_HELP", "Šesčíselná hex farba, např. #f8f9fa. Nechajte prázdne na použitie predvoľby. Zachovajte dostatočný kontrast s pozadím.");

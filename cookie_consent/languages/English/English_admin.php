@@ -91,3 +91,9 @@ define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Block embedded content (YouTube,
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Replaces third-party iframes (YouTube videos, Google Maps, etc.) with a neutral placeholder box until the visitor accepts. Visitors who declined can still click a box to load just that one piece of content. The allowed-hosts list above applies to embeds as well.");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Block external images");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Replaces images loaded from other websites (including 1px tracking pixels) with a neutral placeholder until the visitor agrees. Images count as Functional content. The allowed-hosts whitelist applies.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET", "Blocked-content colours");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET_HELP", "Colours of the placeholder boxes shown for blocked embedded content and external images. Choose a high-contrast preset, or override it with your own hex colours below.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG", "Custom background colour (optional)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG_HELP", "Six-digit hex colour, e.g. #212529. Leave empty to use the preset above. A custom background also gets a slightly lighter hover colour.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT", "Custom text colour (optional)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT_HELP", "Six-digit hex colour, e.g. #f8f9fa. Leave empty to use the preset. Keep enough contrast with the background.");

@@ -70,6 +70,36 @@ class cookie_consent_e_header
 			$cssStyle = 'own';
 		}
 
+		// Placeholder box colours for blocked embeds/images: a preset combo
+		// (all high-contrast dark box + light text), optionally overridden by
+		// the admin's own hex pair. A custom background also gets a derived,
+		// slightly lighter hover shade.
+		$ccColorPresets = array(
+			'slate'    => array('#565e64', '#f1f3f5', '#616971'), // the classic v2.4 look
+			'charcoal' => array('#212529', '#f8f9fa', '#343a40'),
+			'navy'     => array('#1d3557', '#f1faee', '#2a4a75'),
+			'forest'   => array('#1b4332', '#d8f3dc', '#2d6a4f'),
+			'wine'     => array('#6a040f', '#ffe5d9', '#9d021d'),
+			'mono'     => array('#000000', '#ffffff', '#343a40'),
+		);
+		$ccPreset = (isset($prefs['blockColorPreset']) && isset($ccColorPresets[$prefs['blockColorPreset']]))
+			? $prefs['blockColorPreset']
+			: 'slate';
+		$ccColors = $ccColorPresets[$ccPreset];
+		if(isset($prefs['blockColorBg']) && preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) $prefs['blockColorBg'])))
+		{
+			$ccColors[0] = strtolower(trim((string) $prefs['blockColorBg']));
+		}
+		if(isset($prefs['blockColorText']) && preg_match('/^#[0-9a-fA-F]{6}$/', trim((string) $prefs['blockColorText'])))
+		{
+			$ccColors[1] = strtolower(trim((string) $prefs['blockColorText']));
+		}
+		if($ccColors[0] !== $ccColorPresets[$ccPreset][0])
+		{
+			// Custom background: derive a slightly lighter hover shade.
+			$ccColors[2] = self::lightenHex($ccColors[0], 0.12);
+		}
+
 		$settings = array(
 			'title'              => self::prefText($prefs, 'title', LAN_COOKIE_CONSENT_FRONT_05),
 			'message'            => self::prefText($prefs, 'message', LAN_COOKIE_CONSENT_FRONT_01),
@@ -106,6 +136,9 @@ class cookie_consent_e_header
 			'blockScripts'       => isset($prefs['blockScripts']) ? (int) $prefs['blockScripts'] : 0,
 			'blockEmbeds'        => isset($prefs['blockEmbeds']) ? (int) $prefs['blockEmbeds'] : 1,
 		'blockImages'        => isset($prefs['blockImages']) ? (int) $prefs['blockImages'] : 1,
+			'blockBg'            => $ccColors[0],
+			'blockText'          => $ccColors[1],
+			'blockHover'         => $ccColors[2],
 			'embedNote'          => LAN_COOKIE_CONSENT_FRONT_35,
 			'embedPlaceholder'   => LAN_COOKIE_CONSENT_FRONT_36,
 			'imageTooltip'       => LAN_COOKIE_CONSENT_FRONT_37,
@@ -157,6 +190,32 @@ class cookie_consent_e_header
 		}
 
 		return ($value === '') ? $default : html_entity_decode($value, ENT_QUOTES, 'UTF-8');
+	}
+
+
+	/**
+	 * Lighten a hex colour towards white.
+	 *
+	 * @param string $hex Six-digit hex colour, e.g. #1d3557.
+	 * @param float  $amt 0..1, how far towards white (0.12 = ~12%).
+	 * @return string
+	 */
+	protected static function lightenHex($hex, $amt)
+	{
+		$m = array();
+		if(!preg_match('/^#([0-9a-f]{6})$/i', (string) $hex, $m))
+		{
+			return $hex;
+		}
+
+		$n = hexdec($m[1]);
+		$out = array();
+		foreach(array(($n >> 16) & 255, ($n >> 8) & 255, $n & 255) as $c)
+		{
+			$out[] = (int) min(255, round($c + (255 - $c) * $amt));
+		}
+
+		return sprintf('#%02x%02x%02x', $out[0], $out[1], $out[2]);
 	}
 
 

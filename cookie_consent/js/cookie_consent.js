@@ -393,13 +393,13 @@
 
 				// Hover feedback INSIDE the blank document: once the blank
 				// document paints, the element's own :hover CSS can no longer
-				// be seen, so mirror it here (slate -> lighter slate).
+				// be seen, so mirror it here (base -> lighter shade).
 				cd.addEventListener('mouseover', function ()
 				{
 					var b = cd.ccPaintedBody || cd.body;
 					if (b && b.style)
 					{
-						b.style.background = '#616971';
+						b.style.background = blockColors().hover;
 					}
 				}, true);
 				cd.addEventListener('mouseout', function ()
@@ -407,7 +407,7 @@
 					var b = cd.ccPaintedBody || cd.body;
 					if (b && b.style)
 					{
-						b.style.background = '#565e64';
+						b.style.background = blockColors().bg;
 					}
 				}, true);
 			}
@@ -440,6 +440,35 @@
 	}
 
 	/*
+	 * Placeholder box colours for parked embeds/images. Resolved server-side
+	 * from an admin preset (or a custom hex pair); the regex guard keeps the
+	 * default slate/light pair when settings are old or malformed.
+	 */
+	function blockColors()
+	{
+		var s = refreshSettings();
+		var bg = /^#[0-9a-f]{6}$/i.test(s.blockBg || '') ? s.blockBg : '#565e64';
+		var tx = /^#[0-9a-f]{6}$/i.test(s.blockText || '') ? s.blockText : '#f1f3f5';
+		var hover = /^#[0-9a-f]{6}$/i.test(s.blockHover || '') ? s.blockHover : '#616971';
+		return {bg: bg, tx: tx, hover: hover};
+	}
+
+	// Mirror the colours into CSS custom properties so the parked-image
+	// stylesheet (cookie_consent.css) follows the same preset.
+	function applyBlockColorVars()
+	{
+		var root = document.documentElement;
+		if (!root || !root.style || !root.style.setProperty)
+		{
+			return;
+		}
+		var c = blockColors();
+		root.style.setProperty('--cc-block-bg', c.bg);
+		root.style.setProperty('--cc-block-text', c.tx);
+		root.style.setProperty('--cc-block-hover', c.hover);
+	}
+
+	/*
 	 * Paint a short explanation into the parked iframe's blank document, so a
 	 * visitor never sees an unexplained grey square ("the website does not
 	 * work"). Pure inline styles: the blank document has no access to the
@@ -455,15 +484,17 @@
 				return;
 			}
 
+			var colors = blockColors();
+
 			if (cd.documentElement && cd.documentElement.style)
 			{
 				cd.documentElement.style.height = '100%';
 				cd.documentElement.style.margin = '0';
-				// Paint the slate background INTO the blank document itself:
+				// Paint the background INTO the blank document itself:
 				// a committed about:blank document can paint an opaque canvas
 				// over the iframe element's CSS background, so relying on the
 				// element alone can leave a white/light box.
-				cd.documentElement.style.background = '#565e64';
+				cd.documentElement.style.background = colors.bg;
 			}
 
 			var body = cd.body;
@@ -490,14 +521,14 @@
 
 			body.style.height = '100%';
 			body.style.margin = '0';
-			body.style.background = '#565e64'; // same slate as the element CSS (see cookie_consent.css)
+			body.style.background = colors.bg; // same colour as the element CSS (see cookie_consent.css)
 			body.style.boxSizing = 'border-box';
 			body.style.display = 'flex';
 			body.style.alignItems = 'center';
 			body.style.justifyContent = 'center';
 			body.style.padding = '12px';
 			body.style.font = '13px/1.5 Arial, Helvetica, sans-serif';
-			body.style.color = '#f1f3f5'; // light text: the box is ALWAYS a muted dark grey (see cookie_consent.css)
+			body.style.color = colors.tx; // preset/custom text colour (see cookie_consent.css)
 			body.style.textAlign = 'center';
 
 			var msg = cd.createElement('div');
@@ -741,6 +772,8 @@
 			return;
 		}
 		blockingStarted = true;
+
+		applyBlockColorVars(); // placeholder colours follow the admin preset
 
 		scanAndDefer(document);
 
@@ -1568,7 +1601,7 @@
 			var data = readConsent();
 			return data ? data.choice : null; // 'accepted' | 'declined' | null (no choice yet)
 		},
-		version: '2.4', // lets a tester confirm which script build is running
+		version: '2.5', // lets a tester confirm which script build is running
 		set: setChoice,
 		open: showBanner,   // re-show the banner
 		customize: openModal, // open the preference center directly

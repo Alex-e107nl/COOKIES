@@ -91,3 +91,9 @@ define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS", "Ingebedde inhoud (YouTube, Maps,
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKEMBEDS_HELP", "Vervangt third-party iframes (YouTube-video's, Google Maps, etc.) door een neutrale placeholder-box totdat de bezoeker accepteert. Bezoekers die weigeren kunnen alsnog op een box klikken om slechts dat ene onderdeel te laden. De hierboven staande lijst met toegestane hosts geldt ook voor embeds.");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES", "Externe afbeeldingen blokkeren");
 define("LAN_COOKIE_CONSENT_ADMIN_BLOCKIMAGES_HELP", "Vervangt afbeeldingen van andere websites (ook 1px tracking-pixels) door een neutrale placeholder totdat de bezoeker instemt. Afbeeldingen tellen als Functionele inhoud. De whitelist voor toegestane hosts geldt ook hiervoor.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET", "Kleuren voor geblokkeerde inhoud");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_PRESET_HELP", "Kleuren van de placeholder-kaders die worden getoond voor geblokkeerde embeds en externe afbeeldingen. Kies een contrastrijk preset, of stel je eigen hex-kleuren in.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG", "Aangepakte achtergrondkleur (optioneel)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_BG_HELP", "Hex-kleur van 6 cijfers, bijv. #212529. Laat leeg om het preset hierboven te gebruiken. Een aangepakte achtergrond krijgt ook een iets lichtere hoverkleur.");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT", "Aangepakte tekstkleur (optioneel)");
+define("LAN_COOKIE_CONSENT_ADMIN_BLOCKCOLOR_TEXT_HELP", "Hex-kleur van 6 cijfers, bijv. #f8f9fa. Laat leeg om het preset te gebruiken. Zorg voor voldoende contrast met de achtergrond.");
